@@ -57,7 +57,7 @@
 
 % The \icmltitle you define below is probably too long as a header.
 % Therefore, a short form for the running title is supplied here:
-\icmltitlerunning{Submission and Formatting Instructions for ICML 2027}
+\icmltitlerunning{DraftLatch: Deep Speculation in Gated DeltaNet Hybrids}
 
 \begin{document}
 
@@ -103,7 +103,7 @@
   % You may provide any keywords that you find helpful for describing your
   % paper; these are used to populate the "keywords" metadata in the PDF but
   % will not be shown in the document
-  \icmlkeywords{Machine Learning, ICML}
+  \icmlkeywords{Speculative Decoding, Gated DeltaNet, Large Language Model Inference}
 
   \vskip 0.3in
 ]
@@ -206,16 +206,8 @@ How much does the allocation of a fixed drafting budget matter? We compare Draft
 Which rounds merit additional drafting steps? Let $A_k=\min(k,L_{15})$ denote the number of accepted draft tokens at depth $k$, and let $\mathbf{s}_{1:m}$ denote the first $m$ confidence signals. Since token $j$ contributes exactly when $L_{15}\geq j$, the expected number of additional accepted tokens for $m<k\leq 15$ is
 \begin{equation}
 \label{eq:expected_acceptance}
-\begin{aligned}
-&\mathbb{E}\!\left[
-A_k-A_m \mid \mathbf{s}_{1:m}
-\right] \\
-&\qquad =
-\sum_{j=m+1}^{k}
-\Pr\!\left(
-L_{15}\geq j \mid \mathbf{s}_{1:m}
-\right).
-\end{aligned}
+  \mathbb{E}[A_k-A_m\mid\mathbf{s}_{1:m}]
+  =\sum_{j=m+1}^{k}\Pr(L_{15}\geq j\mid\mathbf{s}_{1:m}).
 \end{equation}
 Figure~\ref{fig:motivation}e evaluates cross-fitted predictions of $L_{15}\geq m+2$ from the first $m$ signals. Predicting acceptance of all four tokens from two signals yields AUROCs of 0.896--0.922 across configurations. On 9B at 32K, predicting acceptance of all five tokens from three signals yields an AUROC of 0.923. These results motivate \emph{Dynamic Acceptance Prediction (DAP)}, which updates these forecasts during drafting and weighs the expected gain against a per-step penalty to propose a stopping depth.
 
@@ -224,99 +216,22 @@ The same forecasts can inform when to stop reassessing draft depth. Suppose the 
 
 \input{sections/method}
 
-\section*{Accessibility}
+% The current draft ends at Method.
+% Add Experiments and Conclusion here.
+% \section{Experiments}
+% \section{Conclusion}
 
-Authors are kindly asked to make their submissions as accessible as possible
-for everyone including people with disabilities and sensory or neurological
-differences. Tips of how to achieve this and what to pay attention to will be
-provided on the conference website \url{http://icml.cc/}.
-
-\section*{Software and Data}
-
-If a paper is accepted, we strongly encourage the publication of software and
-data with the camera-ready version of the paper whenever appropriate. This can
-be done by including a URL in the camera-ready copy. However, \textbf{do not}
-include URLs that reveal your institution or identity in your submission for
-review. Instead, provide an anonymous URL or upload the material as
-``Supplementary Material'' into the OpenReview reviewing system. Note that
-reviewers are not required to look at this material when writing their review.
-
-% Acknowledgements should only appear in the accepted version.
-\section*{Acknowledgements}
-
-\textbf{Do not} include acknowledgements in the initial version of the paper
-submitted for blind review.
-
-If a paper is accepted, the final camera-ready version can (and usually should)
-include acknowledgements.  Such acknowledgements should be placed at the end of
-the section, in an unnumbered section that does not count towards the paper
-page limit. Typically, this will include thanks to reviewers who gave useful
-comments, to colleagues who contributed to the ideas, and to funding agencies
-and corporate sponsors that provided financial support.
-
-\section*{AI Disclosure Statement}
-
-Authors are \textbf{required} to include an AI Disclosure Statement describing
-any substantive use of generative AI tools, such as large language models
-(LLMs), in the research and in the preparation of the paper. Routine editorial
-assistance (spelling, grammar, formatting) does not need to be disclosed. The
-statement should be in an unnumbered section next to the Acknowledgements and
-the Impact Statement, before the References, and does not count toward the
-page limit. It should be short, typically a few sentences.
-Authors remain fully responsible for the entire content of the paper,
-including any text, code, proofs or figures produced with the help of AI
-tools, and LLMs cannot be listed as authors. Disclosing the use of AI tools
-will not by itself count against a submission.
-
-
-\section*{Impact Statement}
-
-Authors are \textbf{required} to include a statement of the potential broader
-impact of their work, including its ethical aspects and future societal
-consequences. This statement should be in an unnumbered section at the end of
-the paper (co-located with Acknowledgements and the AI Disclosure Statement -- they
-may appear in any order, but all must be before References), and does not count
-toward the paper page limit. It is not required for position papers. In many cases, where the ethical impacts and expected societal
-implications are those that are well established when advancing the field of
-Machine Learning, substantial discussion is not required, and a simple
-statement such as the following will suffice:
-
-``This paper presents work whose goal is to advance the field of machine
-learning. There are many potential societal consequences of our work, none of
-which we feel must be specifically highlighted here.''
-
-The above statement can be used verbatim in such cases, but we encourage
-authors to think about whether there is content which does warrant further
-discussion, as this statement will be apparent if the paper is later flagged
-for ethics review.
-
-% In the unusual situation where you want a paper to appear in the
-% references without citing it in the main text, use \nocite
-\nocite{langley00}
+% Before submission, add the authors' actual statements here.
+% \section*{AI Disclosure Statement}
+% \section*{Impact Statement}
 
 \bibliography{example_paper}
 \bibliographystyle{icml2027}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% APPENDIX
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newpage
-\appendix
-\onecolumn
-\section{You \emph{can} have an appendix here.}
-
-You can have as much text here as you want. The main body must be at most $8$
-pages long. For the final version, one more page can be added. If you want, you
-can use an appendix like this one.
-
-The $\mathtt{\backslash onecolumn}$ command above can be kept in place if you
-prefer a one-column appendix, or can be removed if you prefer a two-column
-appendix.  Apart from this possible change, the style (font size, spacing,
-margins, page numbering, etc.) should be kept the same as the main body.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Insert any appendix material after the references.
+% \newpage
+% \appendix
+% \onecolumn
 
 \end{document}
 
