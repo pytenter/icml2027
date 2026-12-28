@@ -1,0 +1,28 @@
+% Place the whole figures/fig2 directory under the root of the paper.
+% Load graphicx and invoke \input{figures/fig2/figure2} once in the main text.
+% The panel titles and letters are part of the six PDFs.
+\begin{figure*}[t]
+  \centering
+  \vbox{%
+    \offinterlineskip
+    \hbox to \linewidth{%
+      \includegraphics[width=.333333\linewidth]{figures/fig2/Fig2a.pdf}\hfil
+      \includegraphics[width=.333333\linewidth]{figures/fig2/Fig2b.pdf}\hfil
+      \includegraphics[width=.333333\linewidth]{figures/fig2/Fig2c.pdf}%
+    }%
+    \hbox{\includegraphics[width=\linewidth]{figures/fig2/legend.pdf}}%
+    \hbox to \linewidth{%
+      \includegraphics[width=.333333\linewidth]{figures/fig2/Fig2d.pdf}\hfil
+      \includegraphics[width=.333333\linewidth]{figures/fig2/Fig2e.pdf}\hfil
+      \includegraphics[width=.333333\linewidth]{figures/fig2/Fig2f.pdf}%
+    }%
+  }%
+  \caption{\textbf{Deeper speculation costs little additional memory with replay, but its value varies across rounds.}
+  (a) Peak memory increases relative to $k=1$ on GSM8K (9B).
+  (b) Stars mark peak ReplaySSM throughput on SPEED-Bench 32K. Arrows show the drop from each peak to $k=15$.
+  (c) In 5,663 offline rounds (9B, 32K), each of the 16 requests had accepted prefix lengths $L_{15}$ both below and above $k=4$. Bars are sorted by the fraction of 15-token drafts with $L_{15}>4$.
+  (d) Output per round for DraftLatch and its shuffled depths at equal budget per request.
+  (e) Cross-fitted AUROC for predicting acceptance of all $m+2$ tokens after observing $m$.
+  (f) Extra latency of the final reassessment with paired 95\% confidence intervals.}
+  \label{fig:motivation}
+\end{figure*}
