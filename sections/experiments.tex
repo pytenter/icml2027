@@ -1,0 +1,225 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\begin{table*}[!t]
+\caption{\textbf{Single-request speedups on Qwen3.5-9B and Qwen3.5-4B.}
+We report decoding speedups ($\times$) over Aligned AR by workload and geometric means across four benchmarks. The two SPEED-Bench lengths share one benchmark's weight.}
+\label{tab:dl_main}
+\centering
+\small
+\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Short-context benchmarks} & \multicolumn{2}{c}{SPEED-Bench} & \multicolumn{2}{c}{Geometric mean} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Model & Method & MT-Bench & GSM8K & HumanEval & 8K & 32K & Decode & End-to-end \\
+\midrule
+\textbf{9B} & Aligned AR & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+ & Best Fixed (dev) & 2.028 & 2.757 & 3.001 & 1.799 & 2.100 & 2.390 & 2.292 \\
+ & Draft \& Verify & 1.982 & 2.725 & 3.138 & 1.831 & 2.191 & 2.414 & 2.291 \\
+ & SpecDec++ & 1.916 & 2.510 & 3.044 & 1.881 & 2.175 & 2.333 & 2.219 \\
+ & SVIP & 2.028 & 2.772 & 3.233 & 1.987 & 2.303 & 2.497 & 2.366 \\
+ & OWO & 1.963 & 2.602 & 2.879 & 1.962 & 2.279 & 2.361 & 2.265 \\
+ & BanditSpec-15 & 1.843 & 2.465 & 2.688 & 1.773 & 1.945 & 2.182 & 2.106 \\
+\cmidrule(l){2-9}
+ & \textbf{DraftLatch} & \textbf{2.156} & \textbf{2.898} & \textbf{3.322} & \textbf{2.092} & \textbf{2.406} & \textbf{2.612} & \textbf{2.467} \\
+ & \textit{vs. Best Fixed} & +6.334\% & +5.128\% & +10.707\% & +16.321\% & +14.553\% & +9.326\% & +7.596\% \\
+\midrule
+\textbf{4B} & Aligned AR & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+ & Best Fixed (dev) & 1.983 & 2.614 & 3.062 & 2.001 & 2.077 & 2.385 & 2.265 \\
+ & Draft \& Verify & 1.828 & 2.467 & 3.067 & 2.028 & 2.166 & 2.320 & 2.191 \\
+ & SpecDec++ & 1.750 & 2.261 & 2.977 & 1.896 & 1.982 & 2.186 & 2.074 \\
+ & SVIP & 1.900 & 2.549 & 3.141 & 2.179 & 2.292 & 2.415 & 2.275 \\
+ & OWO & 1.876 & 2.426 & 2.887 & 2.185 & 2.273 & 2.326 & 2.212 \\
+ & BanditSpec-15 & 1.788 & 2.294 & 2.722 & 1.893 & 1.912 & 2.146 & 2.056 \\
+\cmidrule(l){2-9}
+ & \textbf{DraftLatch} & \textbf{2.094} & \textbf{2.738} & \textbf{3.323} & \textbf{2.347} & \textbf{2.430} & \textbf{2.597} & \textbf{2.431} \\
+ & \textit{vs. Best Fixed} & +5.624\% & +4.745\% & +8.532\% & +17.272\% & +16.993\% & +8.901\% & +7.309\% \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+In column order, Best Fixed uses depths $(3,5,8,5,4)$ for 9B and $(3,5,7,5,5)$ for 4B. Gains use unrounded paired measurements.
+\end{minipage}
+\end{table*}
+
+\subsection{Experimental Setup}
+\label{sec:exp_setup}
+
+\paragraph{Models and implementation.}
+We run Qwen3.5-9B and Qwen3.5-4B in SGLang 0.5.19 \citep{zheng2024sglang} on two independent RTX 4090 GPUs (one replica per GPU, batch size one).
+We use greedy decoding with thinking disabled and seed~1.
+All speculative methods share a single draft chain, the native MTP head, FP32 GDN states, a full BF16 KV cache, and a 32-slot ReplaySSM buffer \citep{liou2026replayssm}.
+We reuse the DAP heads trained on 9B across both models and all workloads, with $K=15$ and default penalty $\tau=0.40$.
+
+\begin{table*}[!t]
+\caption{\textbf{Component ablations.} Relative changes (\%) in output tokens per round, time per round, and decoding throughput. The first two rows compare DraftLatch with separate controls. The last two introduce early commitment and then one-step extension.}
+\label{tab:dl_ablation}
+\centering
+\small
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Qwen3.5-9B} & \multicolumn{3}{c}{Qwen3.5-4B} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Comparison & Output & Time & Tok/s & Output & Time & Tok/s \\
+\midrule
+DAP vs.\ static prediction & +17.674 & +4.870 & \textbf{+12.209} & +19.314 & +6.310 & \textbf{+12.233} \\
+OLS vs.\ no OLS & +1.355 & $-$1.166 & \textbf{+2.550} & +1.700 & $-$3.444 & \textbf{+5.328} \\
+\midrule
+Early commitment vs.\ no OLS & $-$2.355 & $-$3.686 & +1.382 & $-$2.317 & $-$4.528 & +2.316 \\
+Adding one-step extension & +3.799 & +2.617 & +1.152 & +4.112 & +1.135 & +2.944 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\paragraph{Workloads.}
+We use 64 two-turn MT-Bench dialogues \citep{zheng2023judging}, 128 GSM8K problems \citep{cobbe2021training}, and 128 HumanEval tasks \citep{chen2021evaluating}, with a limit of 1,024 new tokens per request.
+All methods receive the same autoregressive (AR) first-turn response as dialogue history.
+For SPEED-Bench \citep{abramovich2026speed}, we use 32 high-entropy \texttt{open\_books} prompts per context length (8K and 32K), allowing up to 4,096 new tokens. Generation stops at EOS or the length limit.
+
+\paragraph{Baselines.}
+Aligned AR uses the verifier's numerical settings.
+For Best Fixed, we select the fastest depth from 1 to 15 on development data for each model and workload.
+In the same engine, Draft \& Verify \citep{zhang2024draft}, SpecDec++ \citep{huang2025specdec}, and SVIP \citep{zhang2025draft} decide when to stop within a round.
+OWO \citep{liu2025dropin} selects a depth using costs from the last eight rounds. BanditSpec-15 \citep{hou2025banditspec} explores depths 1 to 15 in order at the start of each request.
+
+\paragraph{Measurement.}
+We time each method once per input on the same GPU (7,168 runs), including exploration, synchronization, and controller overhead.
+Decoding throughput excludes the first response packet and its latency. End-to-end throughput includes prefill.
+We divide total tokens by total time per GPU and workload, then take the geometric mean of paired ratios across GPUs and benchmarks.
+The four benchmarks carry equal weight, with each SPEED-Bench length contributing one eighth.
+
+\paragraph{Uncertainty.}
+We draw 50,000 paired bootstrap samples of questions or whole dialogues (seed~446), stratified by workload and GPU, then by dialogue category for MT-Bench or input length quartile for SPEED-Bench.
+Intervals reflect variation across inputs.
+
+\subsection{Main Results}
+\label{sec:exp_main}
+
+\textbf{DraftLatch is fastest in all ten settings} (Table~\ref{tab:dl_main}).
+Decoding speedups over Aligned AR average $2.61\times$ on 9B and $2.60\times$ on 4B, or $2.47\times$ and $2.43\times$ including prefill.
+DraftLatch outperforms Best Fixed by \textbf{9.33\% and 8.90\%}, and SVIP, the strongest adaptive baseline on average, by 4.63\% and 7.55\%.
+All ten Bonferroni-adjusted 99.5\% intervals for gains over Best Fixed lie above zero.
+
+HumanEval yields the largest speedup over AR ($3.32\times$ on both models), but Best Fixed already achieves at least $3.00\times$.
+The gain over Best Fixed is largest on SPEED-Bench (14.55--17.27\%) and smallest on GSM8K (4.75--5.13\%).
+
+\subsection{Ablation Study}
+\label{sec:exp_ablation}
+
+We retain the short-context inputs and use 16 development prompts per SPEED-Bench length (Table~\ref{tab:dl_ablation}).
+
+\paragraph{Dynamic acceptance prediction.}
+The static control retains prediction and synchronization at each decision but replaces the forecasts with a fixed curve. This yields depth five across workloads, whereas Best Fixed uses workload-specific depths.
+DAP raises throughput by 12.21\% on 9B and 12.23\% on 4B.
+On 9B at 32K, mean depth falls from 5.00 to 4.90 as output rises from 3.81 to 4.35 tokens per round (cf.\ Figure~\ref{fig:motivation}d).
+
+\paragraph{One-step lookahead stopping.}
+Relative to reassessing after every token, OLS reduces DAP calls per 1,000 output tokens by 12.42\% on both models. Throughput rises by 2.55\% on 9B and 5.33\% on 4B. The larger gain on 4B reflects a greater reduction in round time (3.44\% vs.\ 1.17\%).
+
+\textit{Early commitment saves time.}
+Locking DAP's one-token proposal skips the last assessment (Figure~\ref{fig:motivation}f) and rules out longer drafts.
+On 4B, round time falls by 4.528\% and output by 2.317\%, a 2.316\% throughput gain.
+
+\textit{One-step extension increases output.}
+When DAP recommends stopping, OLS still drafts one token.
+Equation~\eqref{eq:depth_utility} charges a fixed penalty, yet this step requires no reassessment.
+On 4B, output per round rises by 4.112\% and round time by 1.135\%, increasing throughput by a further 2.944\%.
+Both patterns hold across all ten settings.
+
+\begin{table}[!t]
+\caption{\textbf{Sources of decoding speedup.}
+Changes (\%) in draft depth, output tokens per round, round time, and throughput relative to Best Fixed.}
+\label{tab:dl_breakdown}
+\centering
+\small
+\setlength{\tabcolsep}{1.1pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Model & Workload & Depth & Output & Time & Tok/s \\
+\midrule
+\textbf{9B} & MT-Bench & +28.222 & +16.281 & +9.355 & +6.334 \\
+ & GSM8K & +25.483 & +17.389 & +11.664 & +5.128 \\
+ & HumanEval & $-$5.278 & +6.715 & $-$3.606 & +10.707 \\
+ & SPEED 8K & $-$27.416 & +3.758 & $-$10.800 & +16.321 \\
+ & SPEED 32K & +11.166 & +20.374 & +5.082 & +14.553 \\
+\cmidrule(l){2-6}
+ & \textit{Geo. mean} & +8.169 & +12.956 & +3.320 & \textbf{+9.326} \\
+\midrule
+\textbf{4B} & MT-Bench & +22.685 & +14.465 & +8.370 & +5.624 \\
+ & GSM8K & +16.159 & +13.927 & +8.766 & +4.745 \\
+ & HumanEval & +12.629 & +16.847 & +7.661 & +8.532 \\
+ & SPEED 8K & $-$14.028 & +11.915 & $-$4.568 & +17.272 \\
+ & SPEED 32K & $-$5.650 & +15.848 & $-$0.979 & +16.993 \\
+\cmidrule(l){2-6}
+ & \textit{Geo. mean} & +9.650 & +14.770 & +5.389 & \textbf{+8.901} \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Output includes tokens supplied by the target. Geometric means weight all four benchmarks equally.
+\end{minipage}
+\end{table}
+
+\subsection{Analysis}
+\label{sec:exp_analysis}
+
+\paragraph{Where does the speedup come from?}
+Throughput equals output tokens per round divided by time per round.
+Against Best Fixed, DraftLatch increases output in all ten settings, including four where drafts shorten (Table~\ref{tab:dl_breakdown}). Across benchmarks, output rises by 12.96\% on 9B and 14.77\% on 4B, outpacing increases in round time of 3.32\% and 5.39\%.
+
+On 9B, shorter drafts at SPEED-Bench 8K reduce round time by 10.80\% while increasing output by 3.76\%.
+At 32K, longer drafts yield 20.37\% more output for 5.08\% more time.
+On GSM8K, a similar output gain (17.39\%) costs 11.66\% more time, leaving a smaller throughput gain of 5.13\%.
+
+\begin{table}[!ht]
+\caption{\textbf{Four-token prefix acceptance after two draft tokens.} We pool SPEED-Bench development rounds across models and lengths. The second panel conditions on the verified outcome of the first two tokens.}
+\label{tab:dl_prefix}
+\centering
+\small
+\setlength{\tabcolsep}{1.8pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Decision & Rounds & $L_{15}\geq 4$ & Rate \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{All rounds reaching the second decision}}\\
+Lock at depth 3 & 5,232 & 615 & 11.75\% \\
+Reassess & 10,311 & 7,647 & \textbf{74.16\%} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{First two tokens accepted} ($L_{15}\geq 2$)}\\
+Lock at depth 3 & 2,077 & 615 & 29.61\% \\
+Reassess & 9,773 & 7,647 & \textbf{78.25\%} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Do DAP forecasts identify promising extensions?}
+After two tokens, OLS schedules reassessment if $\hat p_{2,4}>\tau$ (Equation~\eqref{eq:ols_equivalence}). We record the action on SPEED-Bench development prompts and force drafts to depth 15, making four-token acceptance observable for both actions.
+
+Among 15,543 rounds reaching this decision, four-token acceptance is 74.16\% for reassessment and 11.75\% for locking (Table~\ref{tab:dl_prefix}).
+Does this gap simply reflect early rejections? Even when both pass verification, the two undrafted tokens are accepted together in 78.25\% versus 29.61\% of rounds, a gap of 48.64 percentage points.
+For both models and lengths, reassessment selects rounds with higher acceptance of the full $(m+2)$-token prefix at every eligible depth $m=1,\ldots,13$ (Appendix~\ref{app:dl_decision}).
+
+\paragraph{Sensitivity to the drafting penalty.}
+We sweep $\tau$ from 0.20 to 0.60 in steps of 0.05 on eight previously evaluated samples per workload.
+Mean depth decreases monotonically. Across the four values from 0.35 to 0.50, throughput stays within 0.81\% of the default on both models (Figure~\ref{fig:dl_tau}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4/DraftLatch_Tau.pdf}
+\caption{\textbf{Sensitivity to the drafting penalty $\tau$.}
+Change in throughput relative to $\tau=0.40$ (dashed line). Stars mark observed maxima. Bars show pointwise 95\% paired bootstrap intervals.}
+\label{fig:dl_tau}
+\end{figure}
+
+\subsection{Generation Quality and Output Consistency}
+\label{sec:exp_quality}
+
+We use chat prompts and a limit of 2,048 new tokens for all 1,319 GSM8K problems and 164 HumanEval tasks per model, retaining truncated and unparseable responses.
+DraftLatch and fixed-depth decoding each match all 2,966 greedy outputs of Aligned AR token for token. The original AR kernels match 1,742.
+GSM8K accuracy and HumanEval pass@1 for all three aligned methods are 88.476\% and 82.927\% on 9B, and 86.505\% and 76.220\% on 4B.

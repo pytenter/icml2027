@@ -1,0 +1,22 @@
+\section{Future-Prefix Acceptance Across Decision Depths}
+\label{app:dl_decision}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/appendix/DraftLatch_Decision_Audit.pdf}
+\caption{\textbf{Observed acceptance of the next two draft positions together with the existing prefix.}
+At each depth $m$, the blue curve shows rounds in which DraftLatch would reassess after drafting one more token. The orange curve shows rounds in which it would lock the verification depth at $m+1$. The target verifies a forced draft of length 15 in both groups.}
+\label{fig:dl_decision}
+\end{figure}
+
+\paragraph{Evaluation protocol.}
+We use 16 SPEED-Bench development prompts per context length and evaluate both models on the same 32 prompts. We retain 22,651 round starts with more than 16 output tokens remaining. The controller operates normally until it locks the verification depth. Only then do we complete the draft to length 15 to measure $L_{15}$. This lets us observe the outcome of an extension even for rounds in which the controller would have stopped. These forced runs do not enter the throughput measurements.
+
+\paragraph{Which rounds enter each comparison?}
+For $m=1,\ldots,13$, we keep only rounds that reach the decision at $m$. For each action, we divide the number of these rounds with $L_{15}\ge m+2$ by the number assigned to that action. The last eligible depth is 13 because $K=15$. The target event and the set of eligible rounds both change with $m$. A round can contribute at multiple depths, so these comparisons are descriptive and share observations.
+
+\paragraph{Within-request comparison.}
+At $m=2$, reassessment selects rounds with a higher four-token acceptance rate in 63 of 64 model--request pairs. This comparison holds the prompt and model fixed, while Table~\ref{tab:dl_prefix} pools rounds. Restricting the two groups to $L_{15}\ge 2$ removes rounds in which an observed token already fails verification. All four-token successes remain in the numerator because $L_{15}\ge 4$ implies $L_{15}\ge 2$. Neither outcome is available when the controller selects an action.
+
+\paragraph{Interpretation.}
+Across the four configurations and 13 depths, the gap between the two groups ranges from 27.83 to 74.05 percentage points (Figure~\ref{fig:dl_decision}). These comparisons assess how the policy separates rounds by future acceptance potential. The throughput effects of changing the stopping rule are measured separately in Table~\ref{tab:dl_ablation}.
