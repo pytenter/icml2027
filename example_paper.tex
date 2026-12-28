@@ -136,11 +136,21 @@ Across four benchmarks on Qwen3.5-9B and Qwen3.5-4B, DraftLatch achieves $2.61\t
 
 Speculative decoding accelerates autoregressive generation by allowing a target language model to verify multiple draft tokens in a single forward pass \citep{leviathan2023fast}. The \emph{speculation depth} specifies how many tokens the drafter proposes before verification. When the target accepts a long prefix, deeper speculation spreads the cost of a target forward pass over more output tokens. In sequential drafting, however, every additional token takes time to generate, and an early rejection renders the remaining draft unusable.
 
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/draftlatch.pdf}
+  \caption{\textbf{Choosing when to stop drafting.}
+    A fixed depth can waste work in one round and cut a promising draft short in another.
+    SVIP and SpecDec++ use signals from the current draft.
+    DraftLatch predicts the probability of accepting each longer prefix (darker blue indicates higher probability) and locks the stopping depth one step ahead (padlocks).}
+  \label{fig:draftlatch}
+\end{figure}
+
 In hybrid models with Gated DeltaNet (GDN) layers, the memory cost of supporting deep speculation depends on how recurrent states are managed. Each GDN layer summarizes its history in a fixed-size recurrent state \citep{yang2025gated}. To resume decoding from the accepted prefix, snapshot-based implementations store a separate state at each draft position. Replay-based recovery replaces these snapshots with a checkpoint and a buffer of recent inputs \citep{liou2026replayssm}. This reduces memory overhead, but each additional token still requires a drafting step. \textbf{How can GDN hybrids translate the ability to speculate deeply into higher decoding throughput?}
 
 The answer depends in part on which rounds receive those additional drafting steps. Even within a single request, a fixed depth can cut short long acceptance chains in some rounds and waste computation in others. To isolate the effect of allocation, we conducted an offline analysis of 32 SPEED-Bench development examples. We held the decoding prefixes fixed and randomly permuted draft lengths within each request. Across two model sizes and two context lengths, our adaptive allocation yielded \textbf{17.96\%--27.85\% more output tokens per round} than random reassignment with the same total number of draft tokens (Section~\ref{sec:motivation}).
 
-To allocate drafting steps effectively, the decoder must anticipate the benefit of tokens it has yet to generate. SpecDec++ estimates the risk of rejection within the current draft \citep{huang2025specdec}, while SVIP uses draft entropy as a stopping signal \citep{zhang2025draft}. Yet \textbf{two drafts that are equally likely to be accepted in full may differ in how far they can be extended.} For parallel drafting, AMTP predicts prefix acceptance at multiple depths before each round \citep{anand2026adaptive}. We study GDN hybrids whose native multi-token prediction (MTP) head extends a draft one token at a time. Each new token provides additional information that can refine these forecasts within the same round.
+To allocate drafting steps effectively, the decoder must anticipate the benefit of tokens it has yet to generate (Figure~\ref{fig:draftlatch}). SpecDec++ estimates the risk of rejection within the current draft \citep{huang2025specdec}, while SVIP uses draft entropy as a stopping signal \citep{zhang2025draft}. Yet \textbf{two drafts that are equally likely to be accepted in full may differ in how far they can be extended.} For parallel drafting, AMTP predicts prefix acceptance at multiple depths before each round \citep{anand2026adaptive}. We study GDN hybrids whose native multi-token prediction (MTP) head extends a draft one token at a time. Each new token provides additional information that can refine these forecasts within the same round.
 
 Updating these forecasts at every step incurs prediction and synchronization costs. Suppose the decoder expects only one more draft token to be worthwhile. It can generate that token and reassess, or decide in advance to verify immediately afterward. Committing early saves one assessment but gives up the opportunity to revise the draft length once more. \textbf{The value of generating another token can thus differ from the value of making another drafting decision.}
 
