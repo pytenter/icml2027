@@ -62,8 +62,7 @@
 \begin{document}
 
 \twocolumn[
-  \icmltitle{Submission and Formatting Instructions for \\
-    International Conference on Machine Learning (ICML 2027)}
+  \icmltitle{DraftLatch: Efficiently Exploiting Deep Speculation in Gated DeltaNet Hybrids}
 
   % It is OKAY to include author information, even for blind submissions: the
   % style file will automatically remove it for you unless you've provided
@@ -124,125 +123,41 @@
 % \printAffiliationsAndNotice{\icmlEqualContribution}
 
 \begin{abstract}
-  This document provides a basic paper template and submission guidelines.
-  Abstracts must be a single paragraph, ideally between 4--6 sentences long.
-  Gross violations will trigger corrections at the camera-ready phase.
+In speculative decoding for Gated DeltaNet (GDN) hybrids, replay-based state recovery reduces the memory cost of long drafts by avoiding per-token recurrent state snapshots.
+Even within a single request, longer drafts can reduce verification rounds when acceptance is high but waste computation when the target rejects early.
+The challenge is to balance the time saved by adapting draft length against the prediction and synchronization costs of deciding when to stop.
+We introduce \textbf{DraftLatch}, which dynamically updates prefix acceptance probabilities to estimate each additional token's marginal benefit and recommend how far to extend the draft.
+When at most one additional token is recommended, DraftLatch's one-step lookahead rule commits to one final draft token, avoiding another prediction and synchronization step.
+Across four benchmarks on Qwen3.5-9B and Qwen3.5-4B, DraftLatch achieves $2.61\times$ and $2.60\times$ speedups over numerically aligned standard autoregressive decoding, respectively, and improves single-request decoding throughput by 8.90--9.33\% over the best fixed depths selected on development data.
 \end{abstract}
 
-\section{Electronic Submission}
+\section{Introduction}
+\label{sec:introduction}
 
-Submission to ICML 2027 will be entirely electronic, via a web site
-(not email). Information about the submission process and \LaTeX\ templates
-are available on the conference web site at:
-\begin{center}
-  \texttt{http://icml.cc/}
-\end{center}
+Speculative decoding accelerates autoregressive generation by allowing a target language model to verify multiple draft tokens in a single forward pass \citep{leviathan2023fast}. The \emph{speculation depth} specifies how many tokens the drafter proposes before verification. When the target accepts a long prefix, deeper speculation spreads the cost of a target forward pass over more output tokens. In sequential drafting, however, every additional token takes time to generate, and an early rejection renders the remaining draft unusable.
 
-The guidelines below will be enforced for initial submissions and
-camera-ready copies. Here is a brief summary:
+In hybrid models with Gated DeltaNet (GDN) layers, the memory cost of supporting deep speculation depends on how recurrent states are managed. Each GDN layer summarizes its history in a fixed-size recurrent state \citep{yang2025gated}. To resume decoding from the accepted prefix, snapshot-based implementations store a separate state at each draft position. Replay-based recovery replaces these snapshots with a checkpoint and a buffer of recent inputs \citep{liou2026replayssm}. This reduces memory overhead, but each additional token still requires a drafting step. \textbf{How can GDN hybrids translate the ability to speculate deeply into higher decoding throughput?}
+
+The answer depends in part on which rounds receive those additional drafting steps. Even within a single request, a fixed depth can cut short long acceptance chains in some rounds and waste computation in others. To isolate the effect of allocation, we conducted an offline analysis of 32 SPEED-Bench development examples. We held the decoding prefixes fixed and randomly permuted draft lengths within each request. Across two model sizes and two context lengths, our adaptive allocation yielded \textbf{17.96\%--27.85\% more output tokens per round} than random reassignment with the same total number of draft tokens (Section~\ref{sec:motivation}).
+
+To allocate drafting steps effectively, the decoder must anticipate the benefit of tokens it has yet to generate. SpecDec++ estimates the risk of rejection within the current draft \citep{huang2025specdec}, while SVIP uses draft entropy as a stopping signal \citep{zhang2025draft}. Yet \textbf{two drafts that are equally likely to be accepted in full may differ in how far they can be extended.} For parallel drafting, AMTP predicts prefix acceptance at multiple depths before each round \citep{anand2026adaptive}. We study GDN hybrids whose native multi-token prediction (MTP) head extends a draft one token at a time. Each new token provides additional information that can refine these forecasts within the same round.
+
+Updating these forecasts at every step incurs prediction and synchronization costs. Suppose the decoder expects only one more draft token to be worthwhile. It can generate that token and reassess, or decide in advance to verify immediately afterward. Committing early saves one assessment but gives up the opportunity to revise the draft length once more. \textbf{The value of generating another token can thus differ from the value of making another drafting decision.}
+
+We introduce \textbf{DraftLatch}, an adaptive speculative decoding method for GDN hybrids with replay-based state recovery. Its core component, \emph{Dynamic Acceptance Prediction (DAP)}, uses confidence signals from a partially generated draft to predict the probability of accepting longer prefixes. For example, given only the first two draft tokens, DAP estimates how likely the target is to accept the entire four-token prefix before the next two tokens are generated. DAP updates these forecasts as drafting proceeds and selects a provisional depth by weighing the expected number of additional accepted tokens against a fixed penalty per drafting step. \emph{One-Step Lookahead Stopping (OLS)} then determines whether to reassess after the next token. If DAP recommends at least two more tokens, DraftLatch generates one and reassesses. Otherwise, when the budget permits, OLS commits to one final token and proceeds directly to verification after generating it.
+
+Our main contributions are as follows.
+
 \begin{itemize}
-  \item Submissions must be in PDF\@.
-  \item If your paper has appendices, submit the appendix together with the
-        main body and the references \textbf{as a single file}. Reviewers will not
-        look for appendices as a separate PDF file. So if you submit such an extra
-        file, reviewers will very likely miss it.
-  \item Page limit: The main body of the paper has to be fitted to 8 pages,
-        excluding references and appendices; the space for the latter two is not
-        limited in pages, but the total file size may not exceed 50MB (20MB for
-        the camera-ready version). For the final version of the paper, authors
-        can add one extra page to the main body.
-  \item \textbf{Do not include author information or acknowledgements} in your
-        initial submission.
-  \item Your paper should be in \textbf{10 point Times font}.
-  \item Make sure your PDF file only uses Type-1 fonts.
-  \item Place figure captions \emph{under} the figure (and omit titles from
-        inside the graphic file itself). Place table captions \emph{over} the
-        table.
-  \item References must include page numbers whenever possible and be as
-        complete as possible. Place multiple citations in chronological order.
-  \item Do not alter the style template; in particular, do not compress the
-        paper format by reducing the vertical spaces.
-  \item Keep your abstract brief and self-contained, one paragraph and roughly
-        4--6 sentences. Gross violations will require correction at the
-        camera-ready phase. The title should have content words capitalized.
+    \item \textbf{Empirical analysis.}
+    We show how the allocation of a fixed budget of draft tokens across rounds affects the number of tokens delivered per round, and measure the latency of repeated depth assessments.
+
+    \item \textbf{Method.}
+    DraftLatch uses DAP to direct computation toward rounds with longer predicted acceptance chains and OLS to stop reassessing draft length before drafting ends.
+
+    \item \textbf{Evaluation.}
+    Across MT-Bench, GSM8K, HumanEval, and SPEED-Bench, DraftLatch achieves geometric mean decoding speedups of $\mathbf{2.61\times}$ and $\mathbf{2.60\times}$ over numerically aligned standard autoregressive decoding on Qwen3.5-9B and Qwen3.5-4B, respectively. It improves single-request decoding throughput by \textbf{9.33\%} and \textbf{8.90\%}, respectively, over the best fixed depths selected on development data.
 \end{itemize}
-
-\subsection{Submitting Papers}
-
-\textbf{Anonymous Submission:} ICML uses double-blind review: no identifying
-author information may appear on the title page or in the paper
-itself. \cref{author info} gives further details.
-
-\medskip
-
-Authors must provide their manuscripts in \textbf{PDF} format.
-Furthermore, please make sure that files contain only embedded Type-1 fonts
-(e.g.,~using the program \texttt{pdffonts} in linux or using
-File/DocumentProperties/Fonts in Acrobat). Other fonts (like Type-3)
-might come from graphics files imported into the document.
-
-There is no support for any typesetting software other than \LaTeX\@.
-Submissions will not be accepted in any format other than PDF\@.
-
-Those who use \textbf{\LaTeX} should avoid including Type-3 fonts.
-Those using \texttt{latex} and \texttt{dvips} may need the following
-two commands:
-
-{\footnotesize
-\begin{verbatim}
-dvips -Ppdf -tletter -G0 -o paper.ps paper.dvi
-ps2pdf paper.ps
-\end{verbatim}}
-It is a zero following the ``-G'', which tells dvips to use
-the config.pdf file. Newer \TeX\ distributions don't always need this
-option.
-
-Using \texttt{pdflatex} rather than \texttt{latex}, often gives better
-results. This program avoids the Type-3 font problem, and supports more
-advanced features in the \texttt{microtype} package.
-
-\textbf{Graphics files} should be a reasonable size, and included from
-an appropriate format. Use vector formats (.eps/.pdf) for plots,
-lossless bitmap formats (.png) for raster graphics with sharp lines, and
-jpeg for photo-like images.
-
-The style file uses the \texttt{hyperref} package to make clickable
-links in documents. If this causes problems for you, add
-\texttt{nohyperref} as one of the options to the \texttt{icml2027}
-usepackage statement.
-
-\subsection{Submitting Final Camera-Ready Copy}
-
-The final versions of papers accepted for publication should follow the
-same format and naming convention as initial submissions, except that
-author information (names and affiliations) should be given. See
-\cref{final author} for formatting instructions.
-
-The footnote, ``Preliminary work. Under review by the International
-Conference on Machine Learning (ICML). Do not distribute.'' must be
-modified to ``\textit{Proceedings of the
-  $\mathit{44}^{th}$ International Conference on Machine Learning},
-Rio de Janeiro, Brazil, PMLR XXX, 2027.
-Copyright 2027 by the author(s).''
-
-For those using the \textbf{\LaTeX} style file, this change (and others) is
-handled automatically by simply changing
-$\mathtt{\backslash usepackage\{icml2027\}}$ to
-$$\mathtt{\backslash usepackage[accepted]\{icml2027\}}$$
-
-Camera-ready copies should have the title of the paper as running head
-on each page except the first one. The running title consists of a
-single line centered above a horizontal rule which is $1$~point thick.
-The running head should be centered, bold and in $9$~point type. The
-rule should be $10$~points above the main text. For those using the
-\textbf{\LaTeX} style file, the original title is automatically set as running
-head using the \texttt{fancyhdr} package which is included in the ICML
-2027 style file package. In case that the original title exceeds the
-size restrictions, a shorter form can be supplied by using
-
-\verb|\icmltitlerunning{...}|
-
-just before $\mathtt{\backslash begin\{document\}}$.
 
 \section{Format of the Paper}
 
