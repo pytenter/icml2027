@@ -181,6 +181,14 @@ Round-level speculation policies determine drafting configurations using informa
 \paragraph{Token-Level Speculation Control.}
 Token-level speculation policies dynamically determine when to terminate drafting based on information extracted from generated tokens. Draft \& Verify \citep{zhang2024draft} and SVIP \citep{zhang2025draft} derive stopping signals from token confidence and distributional entropy, respectively. SpecDec++ \citep{huang2025specdec} further incorporates prefix-level information by estimating the cumulative rejection probability of the generated draft. DraftLatch extends the prediction horizon beyond the observed draft. Given $m$ generated tokens, \emph{Dynamic Acceptance Prediction (DAP)} estimates the probability of accepting longer prefixes of length $j > m$, enabling the decoder to anticipate the benefit of further computation. Moreover, \emph{One-Step Lookahead Stopping (OLS)} distinguishes between continuing drafting with subsequent reassessment and committing to one final token, allowing draft generation to continue after the final depth decision has been made.
 
+\section{Motivation}
+\label{sec:motivation}
+\input{figures/fig2/figure2}
+
+Figure~\ref{fig:motivation} shows how the benefit of deeper speculation varies across rounds and how allocating the same draft budget to different rounds affects the number of tokens delivered per verification.
+
+% The original ICML template examples follow.
+
 \subsection{Figures}
 
 You may want to include figures in the paper to illustrate your approach and
