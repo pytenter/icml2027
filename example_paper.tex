@@ -183,179 +183,44 @@ Token-level speculation policies dynamically determine when to terminate draftin
 
 \section{Motivation}
 \label{sec:motivation}
+
 \input{figures/fig2/figure2}
 
-Figure~\ref{fig:motivation} shows how the benefit of deeper speculation varies across rounds and how allocating the same draft budget to different rounds affects the number of tokens delivered per verification.
+\subsection{The Cost and Benefit of Deeper Speculation}
+\label{sec:motivation_cost}
 
-% The original ICML template examples follow.
+Replay-based state recovery substantially reduces the memory cost of deeper speculation in GDN hybrids. On Qwen3.5-9B, we measure peak GPU memory allocation across 104 GSM8K development prompts, using each recovery scheme's peak at draft depth $k=1$ as its baseline. Increasing $k$ from 1 to 15 raises peak allocation by 1,416~MiB with per-position state snapshots and by only 72~MiB with ReplaySSM (Figure~\ref{fig:motivation}a). This reduction provides greater flexibility in selecting draft depths under a fixed memory budget.
 
-\subsection{Figures}
+Greater flexibility, however, does not guarantee higher throughput, as each additional token still requires a sequential drafting step. We sweep fixed draft depths from 1 to 15 on SPEED-Bench 32K with ReplaySSM (Figure~\ref{fig:motivation}b). Qwen3.5-9B reaches its peak throughput of 108.3~tokens/s at $k=4$, while Qwen3.5-4B reaches 194.3~tokens/s at $k=5$. At $k=15$, throughput drops by 35.0\% and 29.0\% relative to their respective peaks. Although the 9B model peaks at depth four, how often could a fifth draft token still increase output?
 
-You may want to include figures in the paper to illustrate your approach and
-results. Such artwork should be centered, legible, and separated from the text.
-Lines should be dark and at least 0.5~points thick for purposes of
-reproduction, and text should not appear on a gray background.
+\subsection{Allocating Speculative Computation Across Rounds}
+\label{sec:motivation_allocation}
 
-Label all distinct components of each figure. If the figure takes the form of a
-graph, then give a name for each axis and include a legend that briefly
-describes each curve. Do not include a title inside the figure; instead, the
-caption should serve this function.
+A fifth draft token would increase output in more than a quarter of the rounds we examine. We revisit all 16 SPEED-Bench 32K requests for Qwen3.5-9B and force the drafter to generate 15 tokens at every eligible decoding prefix. Let $L_{15}$ denote the length of the longest draft prefix accepted by the target. Of the 5,663 offline rounds, 65.18\% have $L_{15}<4$, 6.59\% have $L_{15}=4$, and 28.24\% have $L_{15}>4$. Every request contains rounds on both sides of this threshold (Figure~\ref{fig:motivation}c), revealing substantial variation in acceptance potential within individual requests.
 
-Number figures sequentially, placing the figure number and caption \emph{after}
-the graphics, with at least 0.1~inches of space before the caption and
-0.1~inches after it, as in \cref{icml-historical}. The figure caption should be
-set in 9~point type and centered unless it runs two or more lines, in which
-case it should be flush left. You may float figures to the top or bottom of a
-column, and you may set wide figures across both columns (use the environment
-\texttt{figure*} in \LaTeX). Always place two-column figures at the top or
-bottom of the page.
+How much does the allocation of a fixed drafting budget matter? We compare DraftLatch with \emph{Shuffled}, an offline baseline that randomly permutes DraftLatch's assigned depths across rounds within each request while holding the decoding prefixes fixed. This preserves the depth distribution and total drafting budget while removing the association between draft depth and round-specific acceptance potential. We compute the expected output over all such permutations and weight requests equally. Across all four configurations, DraftLatch delivers \textbf{17.96\%--27.85\% more output tokens per round} than Shuffled (Figure~\ref{fig:motivation}d).
 
-\subsection{Algorithms}
+\subsection{Predicting Future Acceptance and Managing Decision Costs}
+\label{sec:motivation_prediction}
 
-If you are using \LaTeX, please use the ``algorithm'' and ``algorithmic''
-environments to format pseudocode. These require the corresponding stylefiles,
-algorithm.sty and algorithmic.sty, which are supplied with this package.
-\cref{alg:example} shows an example.
+Which rounds merit additional drafting steps? Let $A_k=\min(k,L_{15})$ denote the number of accepted draft tokens at depth $k$, and let $\mathbf{s}_{1:m}$ denote the first $m$ confidence signals. Since token $j$ contributes exactly when $L_{15}\geq j$, the expected number of additional accepted tokens for $m<k\leq 15$ is
+\begin{equation}
+\label{eq:expected_acceptance}
+\begin{aligned}
+&\mathbb{E}\!\left[
+A_k-A_m \mid \mathbf{s}_{1:m}
+\right] \\
+&\qquad =
+\sum_{j=m+1}^{k}
+\Pr\!\left(
+L_{15}\geq j \mid \mathbf{s}_{1:m}
+\right).
+\end{aligned}
+\end{equation}
+Figure~\ref{fig:motivation}e evaluates cross-fitted predictions of $L_{15}\geq m+2$ from the first $m$ signals. Predicting acceptance of all four tokens from two signals yields AUROCs of 0.896--0.922 across configurations. On 9B at 32K, predicting acceptance of all five tokens from three signals yields an AUROC of 0.923. These results motivate \emph{Dynamic Acceptance Prediction (DAP)}, which updates these forecasts during drafting and weighs the expected gain against a per-step penalty to propose a stopping depth.
 
-\begin{algorithm}[tb]
-  \caption{Bubble Sort}
-  \label{alg:example}
-  \begin{algorithmic}
-    \STATE {\bfseries Input:} data $x_i$, size $m$
-    \REPEAT
-    \STATE Initialize $noChange = true$.
-    \FOR{$i=1$ {\bfseries to} $m-1$}
-    \IF{$x_i > x_{i+1}$}
-    \STATE Swap $x_i$ and $x_{i+1}$
-    \STATE $noChange = false$
-    \ENDIF
-    \ENDFOR
-    \UNTIL{$noChange$ is $true$}
-  \end{algorithmic}
-\end{algorithm}
+The same forecasts can inform when to stop reassessing draft depth. Suppose the decoder has generated three tokens and plans to draft a fourth. Reassessing afterward can increase output only if drafting continues and the target accepts at least five tokens. To measure the cost of reassessment, we force two execution paths to verify identical drafts at the same depth. Across depths 3, 5, 8, and 12, performing one final reassessment and discarding its result adds 1.62--1.77~ms per round (Figure~\ref{fig:motivation}f). This motivates \emph{One-Step Lookahead Stopping (OLS)}, which uses DAP's provisional depth to decide whether to reassess after the next token or proceed directly to verification.
 
-
-\subsection{Tables}
-
-You may also want to include tables that summarize material. Like figures,
-these should be centered, legible, and numbered consecutively. However, place
-the title \emph{above} the table with at least 0.1~inches of space before the
-title and the same after it, as in \cref{sample-table}. The table title should
-be set in 9~point type and centered unless it runs two or more lines, in which
-case it should be flush left.
-
-% Note use of \abovespace and \belowspace to get reasonable spacing
-% above and below tabular lines.
-
-\begin{table}[t]
-  \caption{Classification accuracies for naive Bayes and flexible
-    Bayes on various data sets.}
-  \label{sample-table}
-  \begin{center}
-    \begin{small}
-      \begin{sc}
-        \begin{tabular}{lcccr}
-          \toprule
-          Data set  & Naive         & Flexible      & Better?  \\
-          \midrule
-          Breast    & 95.9$\pm$ 0.2 & 96.7$\pm$ 0.2 & $\surd$  \\
-          Cleveland & 83.3$\pm$ 0.6 & 80.0$\pm$ 0.6 & $\times$ \\
-          Glass2    & 61.9$\pm$ 1.4 & 83.8$\pm$ 0.7 & $\surd$  \\
-          Credit    & 74.8$\pm$ 0.5 & 78.3$\pm$ 0.6 &          \\
-          Horse     & 73.3$\pm$ 0.9 & 69.7$\pm$ 1.0 & $\times$ \\
-          Meta      & 67.1$\pm$ 0.6 & 76.5$\pm$ 0.5 & $\surd$  \\
-          Pima      & 75.1$\pm$ 0.6 & 73.9$\pm$ 0.5 &          \\
-          Vehicle   & 44.9$\pm$ 0.6 & 61.5$\pm$ 0.4 & $\surd$  \\
-          \bottomrule
-        \end{tabular}
-      \end{sc}
-    \end{small}
-  \end{center}
-  \vskip -0.1in
-\end{table}
-
-Tables contain textual material, whereas figures contain graphical material.
-Specify the contents of each row and column in the table's topmost row. Again,
-you may float tables to a column's top or bottom, and set wide tables across
-both columns. Place two-column tables at the top or bottom of the page.
-
-\subsection{Theorems and Such}
-The preferred way is to number definitions, propositions, lemmas, etc.
-consecutively, within sections, as shown below.
-\begin{definition}
-  \label{def:inj}
-  A function $f:X \to Y$ is injective if for any $x,y\in X$ different, $f(x)\ne
-    f(y)$.
-\end{definition}
-Using \cref{def:inj} we immediate get the following result:
-\begin{proposition}
-  If $f$ is injective mapping a set $X$ to another set $Y$,
-  the cardinality of $Y$ is at least as large as that of $X$
-\end{proposition}
-\begin{proof}
-  Left as an exercise to the reader.
-\end{proof}
-\cref{lem:usefullemma} stated next will prove to be useful.
-\begin{lemma}
-  \label{lem:usefullemma}
-  For any $f:X \to Y$ and $g:Y\to Z$ injective functions, $f \circ g$ is
-  injective.
-\end{lemma}
-\begin{theorem}
-  \label{thm:bigtheorem}
-  If $f:X\to Y$ is bijective, the cardinality of $X$ and $Y$ are the same.
-\end{theorem}
-An easy corollary of \cref{thm:bigtheorem} is the following:
-\begin{corollary}
-  If $f:X\to Y$ is bijective,
-  the cardinality of $X$ is at least as large as that of $Y$.
-\end{corollary}
-\begin{assumption}
-  The set $X$ is finite.
-  \label{ass:xfinite}
-\end{assumption}
-\begin{remark}
-  According to some, it is only the finite case (cf. \cref{ass:xfinite}) that
-  is interesting.
-\end{remark}
-%restatable
-
-\subsection{Citations and References}
-
-Please use APA reference format regardless of your formatter or word processor.
-If you rely on the \LaTeX\/ bibliographic facility, use \texttt{natbib.sty} and
-\texttt{icml2027.bst} included in the style-file package to obtain this format.
-
-Citations within the text should include the authors' last names and year. If
-the authors' names are included in the sentence, place only the year in
-parentheses, for example when referencing Arthur Samuel's pioneering work
-\yrcite{Samuel59}. Otherwise place the entire reference in parentheses with the
-authors and year separated by a comma \cite{Samuel59}. List multiple references
-separated by semicolons \cite{kearns89,Samuel59,mitchell80}. Use the `et~al.'
-construct only for citations with three or more authors or after listing all
-authors to a publication in an earlier reference \cite{MachineLearningI}.
-
-Authors should cite their own work in the third person in the initial version
-of their paper submitted for blind review. Please refer to \cref{author info}
-for detailed instructions on how to cite your own papers.
-
-Use an unnumbered first-level section heading for the references, and use a
-hanging indent style, with the first line of the reference flush against the
-left margin and subsequent lines indented by 10 points. The references at the
-end of this document give examples for journal articles \cite{Samuel59},
-conference publications \cite{langley00}, book chapters \cite{Newell81}, books
-\cite{DudaHart2nd}, edited volumes \cite{MachineLearningI}, technical reports
-\cite{mitchell80}, and dissertations \cite{kearns89}.
-
-Alphabetize references by the surnames of the first authors, with single author
-entries preceding multiple author entries. Order references for the same
-authors by year of publication, with the earliest first. Make sure that each
-reference includes all relevant information (e.g., page numbers).
-
-Please put some effort into making references complete, presentable, and
-consistent, e.g. use the actual current name of authors. If using bibtex,
-please protect capital letters of names and abbreviations in titles, for
-example, use \{B\}ayesian or \{L\}ipschitz in your .bib file.
 
 \section*{Accessibility}
 
