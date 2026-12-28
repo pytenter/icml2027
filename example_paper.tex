@@ -222,6 +222,8 @@ Figure~\ref{fig:motivation}e evaluates cross-fitted predictions of $L_{15}\geq m
 The same forecasts can inform when to stop reassessing draft depth. Suppose the decoder has generated three tokens and plans to draft a fourth. Reassessing afterward can increase output only if drafting continues and the target accepts at least five tokens. To measure the cost of reassessment, we force two execution paths to verify identical drafts at the same depth. Across depths 3, 5, 8, and 12, performing one final reassessment and discarding its result adds 1.62--1.77~ms per round (Figure~\ref{fig:motivation}f). This motivates \emph{One-Step Lookahead Stopping (OLS)}, which uses DAP's provisional depth to decide whether to reassess after the next token or proceed directly to verification.
 
 
+\input{sections/method}
+
 \section*{Accessibility}
 
 Authors are kindly asked to make their submissions as accessible as possible
