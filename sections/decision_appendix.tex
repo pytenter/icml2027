@@ -9,14 +9,20 @@ At each depth $m$, the blue curve shows rounds in which DraftLatch would reasses
 \label{fig:dl_decision}
 \end{figure}
 
+\paragraph{Evaluation and development inputs.}
+Table~\ref{tab:dl_main} uses a fixed evaluation set. We selected Best Fixed on separate inputs, with 16 MT-Bench dialogues, 32 GSM8K problems, 32 HumanEval tasks and development prompts at each SPEED-Bench length. The main SPEED-Bench panel reuses a previously held-out split screened against known project training and evaluation inputs. Tables~\ref{tab:dl_ablation}, \ref{tab:dl_prefix} and~\ref{tab:dl_five} use the SPEED-Bench development split. We use the same frozen DAP heads throughout the main evaluation.
+
 \paragraph{Evaluation protocol.}
 We use 16 SPEED-Bench development prompts per context length and evaluate both models on the same 32 prompts. We retain 22,651 round starts with more than 16 output tokens remaining. The controller operates normally until it locks the verification depth. Only then do we complete the draft to length 15 to measure $L_{15}$. This lets us observe the outcome of an extension even for rounds in which the controller would have stopped. These forced runs do not enter the throughput measurements.
 
 \paragraph{Which rounds enter each comparison?}
 For $m=1,\ldots,13$, we keep only rounds that reach the decision at $m$. For each action, we divide the number of these rounds with $L_{15}\ge m+2$ by the number assigned to that action. The last eligible depth is 13 because $K=15$. The target event and the set of eligible rounds both change with $m$. A round can contribute at multiple depths, so these comparisons are descriptive and share observations.
 
-\paragraph{Within-request comparison.}
-At $m=2$, reassessment selects rounds with a higher four-token acceptance rate in 63 of 64 model--request pairs. This comparison holds the prompt and model fixed, while Table~\ref{tab:dl_prefix} pools rounds. Restricting the two groups to $L_{15}\ge 2$ removes rounds in which an observed token already fails verification. All four-token successes remain in the numerator because $L_{15}\ge 4$ implies $L_{15}\ge 2$. Neither outcome is available when the controller selects an action.
+\paragraph{Counts behind Table~\ref{tab:dl_prefix}.}
+Of the 15,543 rounds reaching $m=2$, the target accepts all four tokens in 615 of 5,232 locked rounds and 7,647 of 10,311 reassessed rounds. The reassessment group has higher acceptance in 63 of 64 model--request pairs. At $m=3$, five-token acceptance occurs in 355 of 2,139 locked rounds and 6,474 of 8,172 reassessed rounds.
+
+\paragraph{Conditioning on acceptance of the observed prefix.}
+At $m=2$, requiring $L_{15}\ge2$ reduces the denominators to 2,077 and 9,773. At $m=3$, requiring $L_{15}\ge3$ reduces them to 852 and 7,767. The numerators stay fixed because $L_{15}\ge m+2$ implies $L_{15}\ge m$. These conditions use verification outcomes available only after the decision. Percentages and gaps are computed before rounding.
 
 \paragraph{Interpretation.}
 Across the four configurations and 13 depths, the gap between the two groups ranges from 27.83 to 74.05 percentage points (Figure~\ref{fig:dl_decision}). These comparisons assess how the policy separates rounds by future acceptance potential. The throughput effects of changing the stopping rule are measured separately in Table~\ref{tab:dl_ablation}.

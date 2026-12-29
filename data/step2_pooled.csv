@@ -1,0 +1,5 @@
+reassess,size,sum,mean,subset
+False,5232,615,0.11754587,reached_m2
+True,10311,7647,0.74163515,reached_m2
+False,2077,615,0.29610014,also_first_two_accepted
+True,9773,7647,0.78246188,also_first_two_accepted

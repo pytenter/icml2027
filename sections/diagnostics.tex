@@ -1,0 +1,67 @@
+\clearpage
+\section{Measurement and Component Diagnostics}
+\label{app:measure}
+
+\paragraph{Baselines and evaluation.}
+OWO uses costs from the last eight rounds. BanditSpec-15 tries depths 1 through 15 in order at the start of each request. We include these exploration rounds in timing.
+For the separate quality evaluation in Section~\ref{sec:exp_quality}, we use chat prompts and keep truncated and unparseable responses in the denominator. The original AR kernels match 1,742 of the 2,966 Aligned AR sequences exactly. The token-level agreement reported in the main text uses the verifier's numerical settings throughout.
+
+\paragraph{Uncertainty.}
+For Tables~\ref{tab:dl_main} and~\ref{tab:dl_ablation}, we resample whole inputs across methods in pairs (50,000 draws, seed~446), keeping both turns of a dialogue together. For Table~\ref{tab:dl_main}, we stratify by workload and GPU, then by MT-Bench category or SPEED-Bench input length quartile where applicable. The ablation uses the SPEED-Bench development split with entropy strata.
+We apply a Bonferroni correction across the 20 component contrasts (two components in ten settings). All adjusted intervals have positive lower bounds. Each input is timed once per method, so the intervals reflect sampling variation across inputs.
+
+\paragraph{What does confidence history add?}
+We compare the latest confidence $s_m$ with the full history $s_{1:m}$ at the same $m$. Both variants use the same two-fold split by prompt, with separate fits per model pooling both context lengths. The heads in Table~\ref{tab:dl_confidence} are cross-fitted, whereas Table~\ref{tab:dl_five} uses frozen heads. Both analyses include all eligible forced drafts, even those the policy would stop earlier. The two targets correspond to OLS decisions at $m=2$ and $m=3$. Natural decoding measures the entire policy separately, with the input variant used at every depth.
+
+\begin{table}[!ht]
+\caption{\textbf{Contribution of earlier confidence scores.} L uses only the latest score and H uses the history through $m$. Each pair of columns predicts $L_{15}\ge j$. The final column reports throughput change from L to H with pointwise 95\% paired bootstrap intervals.}
+\label{tab:dl_confidence}
+\centering
+\small
+\setlength{\tabcolsep}{1.2pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{$m=2$, $j=4$} & \multicolumn{4}{c}{$m=3$, $j=5$} & Natural decoding \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(l){11-11}
+& & \multicolumn{2}{c}{AUROC $\uparrow$} & \multicolumn{2}{c}{Brier $\downarrow$} & \multicolumn{2}{c}{AUROC $\uparrow$} & \multicolumn{2}{c}{Brier $\downarrow$} & Throughput change (\%) \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Model & Context & L & H & L & H & L & H & L & H & Estimate [95\% CI] \\
+\midrule
+9B & 8K & 0.890 & \textbf{0.921} & 0.133 & \textbf{0.107} & 0.921 & \textbf{0.957} & 0.107 & \textbf{0.070} & $-0.071\;[-0.988,\,+0.839]$ \\
+ & 32K & 0.864 & \textbf{0.896} & 0.145 & \textbf{0.123} & 0.863 & \textbf{0.923} & 0.132 & \textbf{0.096} & $-0.020\;[-0.849,\,+0.909]$ \\
+\cmidrule(l){2-11}
+4B & 8K & 0.891 & \textbf{0.922} & 0.128 & \textbf{0.102} & 0.900 & \textbf{0.952} & 0.119 & \textbf{0.076} & $-0.338\;[-0.858,\,+0.301]$ \\
+ & 32K & 0.884 & \textbf{0.912} & 0.138 & \textbf{0.117} & 0.886 & \textbf{0.926} & 0.136 & \textbf{0.104} & $-0.695\;[-1.766,\,+0.532]$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At $m=3$, all eight pointwise 95\% intervals for differences in AUROC and Brier score exclude zero (10,000 paired draws of whole prompts stratified by GPU and entropy, seed 446, holding the fitted heads fixed). All four throughput intervals include zero. The history improves prediction, but its separate throughput contribution remains uncertain.
+
+\paragraph{What does the final token contribute?}
+We count an extension when OLS drafts one more token after DAP recommends stopping. This token is accepted if the entire draft passes verification.
+Table~\ref{tab:dl_extra} pools counts across rounds, whereas Table~\ref{tab:dl_prefix} measures forced continuations.
+The last two contrasts per model in Table~\ref{tab:dl_ablation} compare commitment against no OLS, then add extension to commitment. Their throughput ratios multiply.
+
+\begin{table}[!ht]
+\caption{\textbf{One-step extensions during natural decoding on SPEED-Bench.}
+Acceptance is the share of extensions whose final token the target accepts. The last column compares throughput with and without extension, holding early commitment fixed.}
+\label{tab:dl_extra}
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Model & Context & Rounds & Extensions & Accepted & Acceptance & Throughput change \\
+\midrule
+9B & 8K  & 5,832 & 3,724 & 694 & 18.636\% & +1.274\% \\
+   & 32K & 6,275 & 4,258 & 864 & 20.291\% & +1.032\% \\
+\cmidrule(l){2-7}
+4B & 8K  & 5,783 & 3,859 & 827 & 21.430\% & +3.380\% \\
+   & 32K & 6,995 & 4,274 & 936 & 21.900\% & +2.248\% \\
+\midrule
+\multicolumn{2}{l}{Pooled} & 24,885 & 16,115 & 3,321 & \textbf{20.608\%} & --- \\
+\bottomrule
+\end{tabular*}
+\end{table}
