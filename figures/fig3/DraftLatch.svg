@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1440" height="567" viewBox="0 0 1440 567" role="img" aria-labelledby="title desc">
+<title id="title">DraftLatch with a single future prefix forecast</title>
+<desc id="desc">Dynamic Acceptance Prediction estimates acceptance of the entire prefix through m plus two. One-Step Lookahead Stopping uses this one probability to choose whether to reassess after the next proposal or to lock the depth before drafting the final proposal.</desc>
+<g id="panels" inkscape:label="panels">
+<rect x="2" y="43" width="759" height="271" rx="15" fill="#eff9f7" stroke="#96c8bf" stroke-width="1.9"/>
+<path d="M 20 99 L 743 99" fill="none" stroke="#96c8bf" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="35" cy="71" r="18" fill="#006e70" stroke="none" stroke-width="2"/>
+<text x="28.25" y="79.599" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#ffffff" font-weight="bold" font-style="normal" xml:space="preserve">1</text>
+<text x="125.352" y="80.784" font-family="Times New Roman, Liberation Serif, serif" font-size="32" fill="#006e70" font-weight="bold" font-style="normal" xml:space="preserve">Dynamic Acceptance Prediction (DAP)</text>
+<rect x="789" y="43" width="649" height="271" rx="15" fill="#fff8e9" stroke="#dfbf83" stroke-width="1.9"/>
+<path d="M 807 99 L 1420 99" fill="none" stroke="#dfbf83" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="822" cy="71" r="18" fill="#8b5007" stroke="none" stroke-width="2"/>
+<text x="815.25" y="79.599" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#ffffff" font-weight="bold" font-style="normal" xml:space="preserve">2</text>
+<text x="866.992" y="80.784" font-family="Times New Roman, Liberation Serif, serif" font-size="32" fill="#8b5007" font-weight="bold" font-style="normal" xml:space="preserve">One-Step Lookahead Stopping (OLS)</text>
+</g>
+<g id="confidence-history" inkscape:label="confidence-history">
+<text x="31.8904" y="137.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#114c53" font-weight="bold" font-style="normal" xml:space="preserve">MTP confidences</text>
+<rect x="24.0" y="153.0" width="52" height="36" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="39.485" y="179.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="51.025" y="184.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">1</text>
+<rect x="92" y="162" width="89" height="18" rx="4" fill="#d9e5eb" stroke="none" stroke-width="0"/>
+<rect x="92" y="162" width="77.42999999999999" height="18" rx="4" fill="#6b97bd" stroke="none" stroke-width="0"/>
+<text x="199.819" y="179.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">s</text>
+<text x="210.326" y="184.769" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">1</text>
+<rect x="24.0" y="198.0" width="52" height="36" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="39.485" y="224.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="51.025" y="229.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">2</text>
+<rect x="92" y="207" width="89" height="18" rx="4" fill="#d9e5eb" stroke="none" stroke-width="0"/>
+<rect x="92" y="207" width="63.19" height="18" rx="4" fill="#6b97bd" stroke="none" stroke-width="0"/>
+<text x="199.819" y="224.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">s</text>
+<text x="210.326" y="229.769" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">2</text>
+<rect x="24.0" y="260.0" width="52" height="36" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="37.3766" y="286.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="48.9166" y="291.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<rect x="92" y="269" width="89" height="18" rx="4" fill="#d9e5eb" stroke="none" stroke-width="0"/>
+<rect x="92" y="269" width="80.99000000000001" height="18" rx="4" fill="#6b97bd" stroke="none" stroke-width="0"/>
+<text x="197.629" y="286.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">s</text>
+<text x="208.137" y="291.769" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<circle cx="136" cy="241" r="1.95" fill="#385268" stroke="none" stroke-width="2"/>
+<circle cx="136" cy="247" r="1.95" fill="#385268" stroke="none" stroke-width="2"/>
+<circle cx="136" cy="253" r="1.95" fill="#385268" stroke="none" stroke-width="2"/>
+</g>
+<g id="depth-specific-logistic-head" inkscape:label="depth-specific-logistic-head">
+<text x="264.618" y="137.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#114c53" font-weight="bold" font-style="normal" xml:space="preserve">Depth-</text>
+<text x="344.115" y="137.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#114c53" font-weight="bold" font-style="italic" xml:space="preserve">m</text>
+<text x="365.116" y="137.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#114c53" font-weight="bold" font-style="normal" xml:space="preserve"> head</text>
+<path d="M 233 171 L 258 171 Q 263 171 263 176 L 263 210 Q 263 215 268 215 L 289 215" fill="none" stroke="#529d98" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 233 216 L 262.5 216 Q 263 216 263 215.5 L 263 215.5 Q 263 215 263.5 215 L 289 215" fill="none" stroke="#529d98" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 233 278 L 258 278 Q 263 278 263 273 L 263 220 Q 263 215 268 215 L 289 215" fill="none" stroke="#529d98" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 267 215 L 284.2 215" fill="none" stroke="#006e70" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M293 215 l-11 -5.72 l-0 11.44 z" fill="#006e70"/>
+<g transform="translate(344,214)" stroke-linecap="round"><circle r="45" fill="#e3f6f3" stroke="#278b84" stroke-width="2.6"/><path d="M-32 0 H32 M0 -32 V32" stroke="#65aaa8" stroke-width="1.9" stroke-dasharray="4 5"/><path d="M-31 22 C 9 22 -9 -22 31 -22" fill="none" stroke="#006e70" stroke-width="5"/></g>
+<text x="273.717" y="289.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">σ(</text>
+<text x="295.519" y="289.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#182f42" font-weight="bold" font-style="italic" xml:space="preserve">w</text>
+<text x="312.193" y="294.675" font-family="Times New Roman, Liberation Serif, serif" font-size="18.25" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="313.373" y="279.175" font-family="Times New Roman, Liberation Serif, serif" font-size="18.25" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">T</text>
+<text x="324.521" y="289.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve"> </text>
+<text x="330.771" y="289.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#182f42" font-weight="bold" font-style="italic" xml:space="preserve">z</text>
+<text x="340.5" y="294.675" font-family="Times New Roman, Liberation Serif, serif" font-size="18.25" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="353.679" y="289.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve"> + </text>
+<text x="380.278" y="289.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">b</text>
+<text x="392.778" y="294.675" font-family="Times New Roman, Liberation Serif, serif" font-size="18.25" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="405.958" y="289.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">)</text>
+<path d="M 398 215 L 440.2 215" fill="none" stroke="#006e70" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M449 215 l-11 -5.72 l-0 11.44 z" fill="#006e70"/>
+</g>
+<g id="prefix-forecast" inkscape:label="prefix-forecast">
+<text x="465.094" y="136.829" font-family="Times New Roman, Liberation Serif, serif" font-size="26.2" fill="#114c53" font-weight="bold" font-style="normal" xml:space="preserve">Accept all </text>
+<text x="582.956" y="136.829" font-family="Times New Roman, Liberation Serif, serif" font-size="26.2" fill="#114c53" font-weight="bold" font-style="italic" xml:space="preserve">m</text>
+<text x="603.335" y="136.829" font-family="Times New Roman, Liberation Serif, serif" font-size="26.2" fill="#114c53" font-weight="bold" font-style="normal" xml:space="preserve"> + 2 tokens?</text>
+<rect x="471.5" y="157.0" width="39" height="44" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="484.75" y="186.925" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">1</text>
+<text x="515.493" y="186.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="bold" font-style="normal" xml:space="preserve">···</text>
+<rect x="547.5" y="157.0" width="39" height="44" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="557.973" y="186.925" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<rect x="593.5" y="157.0" width="65" height="44" rx="6" fill="#f7fbff" stroke="#7891ac" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="603.673" y="186.925" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#385268" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="621.728" y="186.925" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#385268" font-weight="normal" font-style="normal" xml:space="preserve">+1</text>
+<rect x="665.5" y="157.0" width="65" height="44" rx="6" fill="#c4e3ff" stroke="#286cb5" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="675.673" y="186.925" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#103f6d" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="693.728" y="186.925" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#103f6d" font-weight="normal" font-style="normal" xml:space="preserve">+2</text>
+<path d="M 473 210 L 473 219 Q 473 222 476 222 L 590 222 Q 593 222 595.258 223.976 L 598.742 227.024 Q 601 229 603.258 227.024 L 606.742 223.976 Q 609 222 612 222 L 726 222 Q 729 222 729 219 L 729 210" fill="none" stroke="#006e70" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="551.617" y="274.806" font-family="Times New Roman, Liberation Serif, serif" font-size="38" fill="#006e70" font-weight="bold" font-style="italic" xml:space="preserve">p̂</text>
+<text x="570.617" y="282.786" font-family="Times New Roman, Liberation Serif, serif" font-size="27.74" fill="#006e70" font-weight="bold" font-style="italic" xml:space="preserve">m</text>
+<text x="592.194" y="282.786" font-family="Times New Roman, Liberation Serif, serif" font-size="27.74" fill="#006e70" font-weight="bold" font-style="normal" xml:space="preserve">,</text>
+<text x="599.129" y="282.786" font-family="Times New Roman, Liberation Serif, serif" font-size="27.74" fill="#006e70" font-weight="bold" font-style="italic" xml:space="preserve">m</text>
+<text x="620.706" y="282.786" font-family="Times New Roman, Liberation Serif, serif" font-size="27.74" fill="#006e70" font-weight="bold" font-style="normal" xml:space="preserve">+2</text>
+</g>
+<g id="decision-branches" inkscape:label="decision-branches">
+<path d="M 671 265 L 734 265 Q 745 265 745 254 L 745 222 Q 745 211 756 211 L 802 211" fill="none" stroke="#182f42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 802 211 L 802 165 Q 802 155 812 155 L 826.2 155" fill="none" stroke="#182f42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M835 155 l-11 -5.72 l-0 11.44 z" fill="#182f42"/>
+<path d="M 802 211 L 802 257 Q 802 267 812 267 L 826.2 267" fill="none" stroke="#182f42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M835 267 l-11 -5.72 l-0 11.44 z" fill="#182f42"/>
+<circle cx="802" cy="211" r="4.7" fill="#182f42" stroke="none" stroke-width="2"/>
+<path d="M 834 210 L 1413 210" fill="none" stroke="#d9bd89" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 7"/>
+<text x="852.413" y="164.447" font-family="Times New Roman, Liberation Serif, serif" font-size="31" fill="#006e70" font-weight="bold" font-style="normal" xml:space="preserve">&gt; </text>
+<text x="877.828" y="164.447" font-family="Times New Roman, Liberation Serif, serif" font-size="31" fill="#006e70" font-weight="bold" font-style="italic" xml:space="preserve">τ</text>
+<text x="927.752" y="164.268" font-family="Times New Roman, Liberation Serif, serif" font-size="27.5" fill="#006e70" font-weight="bold" font-style="normal" xml:space="preserve">Continue</text>
+<path d="M 1047 155 L 1074.2 155" fill="none" stroke="#006e70" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1083 155 l-11 -5.72 l-0 11.44 z" fill="#006e70"/>
+<text x="1100.85" y="163.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#182f42" font-weight="bold" font-style="normal" xml:space="preserve">Draft</text>
+<rect x="1170.5" y="132.5" width="67" height="45" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="1180.41" y="163.599" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="1192.39" y="169.269" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="1206.62" y="169.269" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">+1</text>
+<path d="M 1250 155 L 1272.2 155" fill="none" stroke="#006e70" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1281 155 l-11 -5.72 l-0 11.44 z" fill="#006e70"/>
+<text x="852.739" y="276.447" font-family="Times New Roman, Liberation Serif, serif" font-size="31" fill="#8b5007" font-weight="bold" font-style="normal" xml:space="preserve">≤ </text>
+<text x="877.502" y="276.447" font-family="Times New Roman, Liberation Serif, serif" font-size="31" fill="#8b5007" font-weight="bold" font-style="italic" xml:space="preserve">τ</text>
+<g transform="translate(933 251) scale(0.76)" stroke="#182f42" stroke-width="2.7"><path d="M-11 -3 V-10 a11 11 0 0 1 22 0 V-3 H6 V-10 a6 6 0 0 0 -12 0 V-3 Z" fill="#fbfcff"/><rect x="-15.5" y="-4" width="31" height="24" rx="4" fill="#ffcf64"/><path d="M-11 -0.4 h21" stroke="#ffedb2" stroke-width="2.5"/><circle cx="0" cy="6" r="3.6" fill="#182f42" stroke="none"/><path d="M0 6 V13" stroke-width="3.5" stroke-linecap="round"/></g>
+<text x="957.662" y="259.436" font-family="Times New Roman, Liberation Serif, serif" font-size="28" fill="#8b5007" font-weight="bold" font-style="normal" xml:space="preserve">Lock</text>
+<text x="921.133" y="294.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#8b5007" font-weight="normal" font-style="italic" xml:space="preserve">D</text>
+<text x="938.465" y="294.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#8b5007" font-weight="normal" font-style="normal" xml:space="preserve"> = </text>
+<text x="964" y="294.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#8b5007" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="981.332" y="294.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#8b5007" font-weight="normal" font-style="normal" xml:space="preserve"> + 1</text>
+<path d="M 1047 267 L 1074.2 267" fill="none" stroke="#8b5007" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1083 267 l-11 -5.72 l-0 11.44 z" fill="#8b5007"/>
+<text x="1100.85" y="275.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#182f42" font-weight="bold" font-style="normal" xml:space="preserve">Draft</text>
+<rect x="1170.5" y="244.5" width="67" height="45" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="1180.41" y="275.599" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="1192.39" y="281.269" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="1206.62" y="281.269" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">+1</text>
+<path d="M 1250 267 L 1272.2 267" fill="none" stroke="#8b5007" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1281 267 l-11 -5.72 l-0 11.44 z" fill="#8b5007"/>
+<g transform="translate(1351,137)" stroke="#006e70" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-18 -4 A18.5 18.5 0 0 1 16 -10 M16 -19 L16 -9 L6 -9 M18 4 A18.5 18.5 0 0 1 -16 10 M-16 19 L-16 9 L-6 9"/><rect x="-5.5" y="-5.5" width="11" height="11" rx="2" fill="#ffdf98" stroke="#9c6018" stroke-width="1.7"/></g>
+<text x="1303.34" y="189.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#006e70" font-weight="bold" font-style="normal" xml:space="preserve">Reassess</text>
+<g transform="translate(1351,245)" stroke="#182f42" stroke-width="3.2" stroke-linecap="round"><path d="M8 7 l11 11" stroke-width="6"/><circle cx="-3" cy="-4" r="16" fill="#c3e4ff"/><circle cx="-3" cy="-4" r="11.5" fill="white" stroke="none"/><path d="M-10 -4 l5 5 l9 -10" fill="none" stroke="#166953" stroke-width="3.6" stroke-linejoin="round"/></g>
+<text x="1315.63" y="297.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#204c72" font-weight="bold" font-style="normal" xml:space="preserve">Verify</text>
+</g>
+<g id="reassessment-loop" inkscape:label="reassessment-loop">
+<path d="M 1385 137 L 1408 137 Q 1420 137 1420 125 L 1420 30 Q 1420 18 1408 18 L 1098 18" fill="none" stroke="#204c72" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 7"/>
+<path d="M 477 18 L 149 18 Q 137 18 137 30 L 137 34.2" fill="none" stroke="#204c72" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 7"/>
+<path d="M137 43 l5.72 -11 l-11.44 7.00498e-16 z" fill="#204c72"/>
+<text x="495.439" y="24.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#204c72" font-weight="normal" font-style="normal" xml:space="preserve">If another decision remains, append </text>
+<text x="859.196" y="24.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#204c72" font-weight="normal" font-style="italic" xml:space="preserve">s</text>
+<text x="868.925" y="29.675" font-family="Times New Roman, Liberation Serif, serif" font-size="18.25" fill="#204c72" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="882.105" y="29.675" font-family="Times New Roman, Liberation Serif, serif" font-size="18.25" fill="#204c72" font-weight="normal" font-style="normal" xml:space="preserve">+1</text>
+<text x="901.522" y="24.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#204c72" font-weight="normal" font-style="normal" xml:space="preserve"> and switch heads</text>
+</g>
+<g id="illustrative-round" inkscape:label="illustrative-round">
+<rect x="2" y="334" width="1436" height="229" rx="14" fill="#f4f7fb" stroke="#bbcbdb" stroke-width="1.8"/>
+<text x="24" y="372.436" font-family="Times New Roman, Liberation Serif, serif" font-size="28" fill="#204c72" font-weight="bold" font-style="normal" xml:space="preserve">Illustrative round</text>
+<text x="263" y="371.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#204c72" font-weight="normal" font-style="normal" xml:space="preserve">(</text>
+<text x="271.325" y="371.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#204c72" font-weight="normal" font-style="italic" xml:space="preserve">τ</text>
+<text x="280.273" y="371.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#204c72" font-weight="normal" font-style="normal" xml:space="preserve"> = 0.40)</text>
+<rect x="415.0" y="348.5" width="30" height="29" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="454" y="371.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">Drafted</text>
+<rect x="586.0" y="348.5" width="30" height="29" rx="6" fill="#f7fbff" stroke="#7891ac" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="625" y="371.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">Next token</text>
+<rect x="788.0" y="348.5" width="30" height="29" rx="6" fill="#c4e3ff" stroke="#286cb5" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="827" y="371.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">First optional token</text>
+<rect x="1077.0" y="348.5" width="30" height="29" rx="6" fill="#aee3d2" stroke="#277563" stroke-width="2.15"/>
+<path d="M 1081.0 363.3 L 1089.0 371 L 1103 354" fill="none" stroke="#166953" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1116" y="371.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">Accepted</text>
+<rect x="1275.0" y="348.5" width="30" height="29" rx="6" fill="#ffd1c8" stroke="#ba5645" stroke-width="2.15"/>
+<path d="M 1282.0 371 L 1298 355" fill="none" stroke="#a03935" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1282.0 355 L 1298 371" fill="none" stroke="#a03935" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1314" y="371.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">Rejected</text>
+<path d="M 22 390 L 1418 390" fill="none" stroke="#bbcbdb" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 278 469 L 349.8 469" fill="none" stroke="#204c72" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M361 469 l-14 -7.28 l-0 14.56 z" fill="#204c72"/>
+<path d="M 629 469 L 688.8 469" fill="none" stroke="#204c72" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M700 469 l-14 -7.28 l-0 14.56 z" fill="#204c72"/>
+<path d="M 1014 469 L 1121.8 469" fill="none" stroke="#204c72" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1133 469 l-14 -7.28 l-0 14.56 z" fill="#204c72"/>
+<text x="1031.64" y="448.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#204c72" font-weight="bold" font-style="normal" xml:space="preserve">Draft </text>
+<text x="1093.6" y="448.088" font-family="Times New Roman, Liberation Serif, serif" font-size="24" fill="#204c72" font-weight="bold" font-style="italic" xml:space="preserve">x</text>
+<text x="1105.6" y="453.128" font-family="Times New Roman, Liberation Serif, serif" font-size="17.52" fill="#204c72" font-weight="bold" font-style="normal" xml:space="preserve">5</text>
+</g>
+<g id="example-depth-2" inkscape:label="example-depth-2">
+<text x="54.2803" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="73.0566" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve"> = 2</text>
+<path d="M 137 412 L 137 432" fill="none" stroke="#a1b6c3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="158.711" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#006e70" font-weight="bold" font-style="normal" xml:space="preserve">Continue</text>
+<rect x="59.5" y="449.5" width="42" height="41" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="69.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="81.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">1</text>
+<rect x="108.5" y="449.5" width="42" height="41" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="118.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="130.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">2</text>
+<rect x="157.5" y="449.5" width="42" height="41" rx="6" fill="#f7fbff" stroke="#7891ac" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="167.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#385268" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="179.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#385268" font-weight="normal" font-style="normal" xml:space="preserve">3</text>
+<rect x="206.5" y="449.5" width="42" height="41" rx="6" fill="#c4e3ff" stroke="#286cb5" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="216.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#103f6d" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="228.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#103f6d" font-weight="normal" font-style="normal" xml:space="preserve">4</text>
+<text x="77.7474" y="532.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">p̂</text>
+<text x="91.2474" y="537.769" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">2,4</text>
+<text x="115.885" y="532.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve"> = 0.62 &gt; </text>
+<text x="220.589" y="532.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">τ</text>
+</g>
+<g id="example-depth-3" inkscape:label="example-depth-3">
+<text x="395.28" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="414.057" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve"> = 3</text>
+<path d="M 478 412 L 478 432" fill="none" stroke="#a1b6c3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="499.711" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#006e70" font-weight="bold" font-style="normal" xml:space="preserve">Continue</text>
+<rect x="376.0" y="449.5" width="42" height="41" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="386.485" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="398.025" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">1</text>
+<rect x="425.0" y="449.5" width="42" height="41" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="435.485" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="447.025" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">2</text>
+<rect x="474.0" y="449.5" width="42" height="41" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="484.485" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="496.025" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">3</text>
+<rect x="523.0" y="449.5" width="42" height="41" rx="6" fill="#f7fbff" stroke="#7891ac" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="533.485" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#385268" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="545.025" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#385268" font-weight="normal" font-style="normal" xml:space="preserve">4</text>
+<rect x="572.0" y="449.5" width="42" height="41" rx="6" fill="#c4e3ff" stroke="#286cb5" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="582.485" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#103f6d" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="594.025" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#103f6d" font-weight="normal" font-style="normal" xml:space="preserve">5</text>
+<text x="418.747" y="532.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">p̂</text>
+<text x="432.247" y="537.769" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">3,5</text>
+<text x="456.885" y="532.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve"> = 0.53 &gt; </text>
+<text x="561.589" y="532.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">τ</text>
+</g>
+<g id="example-depth-4" inkscape:label="example-depth-4">
+<text x="726.28" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">m</text>
+<text x="745.057" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve"> = 4</text>
+<path d="M 807 412 L 807 432" fill="none" stroke="#a1b6c3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(837 420) scale(0.72)" stroke="#182f42" stroke-width="2.7"><path d="M-11 -3 V-10 a11 11 0 0 1 22 0 V-3 H6 V-10 a6 6 0 0 0 -12 0 V-3 Z" fill="#fbfcff"/><rect x="-15.5" y="-4" width="31" height="24" rx="4" fill="#ffcf64"/><path d="M-11 -0.4 h21" stroke="#ffedb2" stroke-width="2.5"/><circle cx="0" cy="6" r="3.6" fill="#182f42" stroke="none"/><path d="M0 6 V13" stroke-width="3.5" stroke-linecap="round"/></g>
+<text x="861.783" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#8b5007" font-weight="bold" font-style="normal" xml:space="preserve">Lock </text>
+<text x="924.625" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#8b5007" font-weight="bold" font-style="italic" xml:space="preserve">D</text>
+<text x="943.401" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#8b5007" font-weight="bold" font-style="normal" xml:space="preserve"> = 5</text>
+<rect x="714.5" y="449.5" width="42" height="41" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="724.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="736.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">1</text>
+<rect x="763.5" y="449.5" width="42" height="41" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="773.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="785.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">2</text>
+<rect x="812.5" y="449.5" width="42" height="41" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="822.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="834.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">3</text>
+<rect x="861.5" y="449.5" width="42" height="41" rx="6" fill="#ffe2a0" stroke="#9c6018" stroke-width="2.15"/>
+<text x="871.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#573814" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="883.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#573814" font-weight="normal" font-style="normal" xml:space="preserve">4</text>
+<rect x="910.5" y="449.5" width="42" height="41" rx="6" fill="#f7fbff" stroke="#7891ac" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="920.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#385268" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="932.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#385268" font-weight="normal" font-style="normal" xml:space="preserve">5</text>
+<rect x="959.5" y="449.5" width="42" height="41" rx="6" fill="#c4e3ff" stroke="#286cb5" stroke-width="2.15" stroke-dasharray="6 4"/>
+<text x="969.985" y="478.262" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#103f6d" font-weight="normal" font-style="italic" xml:space="preserve">x</text>
+<text x="981.525" y="483.722" font-family="Times New Roman, Liberation Serif, serif" font-size="18.98" fill="#103f6d" font-weight="normal" font-style="normal" xml:space="preserve">6</text>
+<text x="781.952" y="532.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">p̂</text>
+<text x="795.452" y="537.769" font-family="Times New Roman, Liberation Serif, serif" font-size="19.71" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve">4,6</text>
+<text x="820.089" y="532.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="normal" xml:space="preserve"> = 0.28 ≤ </text>
+<text x="924.385" y="532.099" font-family="Times New Roman, Liberation Serif, serif" font-size="27" fill="#182f42" font-weight="normal" font-style="italic" xml:space="preserve">τ</text>
+</g>
+<g id="verification" inkscape:label="verification">
+<text x="1163.54" y="430.762" font-family="Times New Roman, Liberation Serif, serif" font-size="26" fill="#204c72" font-weight="bold" font-style="normal" xml:space="preserve">Verify all 5 tokens</text>
+<rect x="1146.0" y="449.5" width="42" height="41" rx="6" fill="#aee3d2" stroke="#277563" stroke-width="2.15"/>
+<path d="M 1156.0 470.3 L 1164.0 478 L 1178 461" fill="none" stroke="#166953" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1195.0" y="449.5" width="42" height="41" rx="6" fill="#aee3d2" stroke="#277563" stroke-width="2.15"/>
+<path d="M 1205.0 470.3 L 1213.0 478 L 1227 461" fill="none" stroke="#166953" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1244.0" y="449.5" width="42" height="41" rx="6" fill="#aee3d2" stroke="#277563" stroke-width="2.15"/>
+<path d="M 1254.0 470.3 L 1262.0 478 L 1276 461" fill="none" stroke="#166953" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1293.0" y="449.5" width="42" height="41" rx="6" fill="#aee3d2" stroke="#277563" stroke-width="2.15"/>
+<path d="M 1303.0 470.3 L 1311.0 478 L 1325 461" fill="none" stroke="#166953" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1342.0" y="449.5" width="42" height="41" rx="6" fill="#ffd1c8" stroke="#ba5645" stroke-width="2.15"/>
+<path d="M 1355.0 478 L 1371 462" fill="none" stroke="#a03935" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1355.0 462 L 1371 478" fill="none" stroke="#a03935" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1153.03" y="531.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#204c72" font-weight="bold" font-style="normal" xml:space="preserve">No DAP call at </text>
+<text x="1318.28" y="531.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#204c72" font-weight="bold" font-style="italic" xml:space="preserve">m</text>
+<text x="1337.72" y="531.425" font-family="Times New Roman, Liberation Serif, serif" font-size="25" fill="#204c72" font-weight="bold" font-style="normal" xml:space="preserve"> = 5</text>
+</g>
+</svg>

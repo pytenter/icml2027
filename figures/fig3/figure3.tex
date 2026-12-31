@@ -1,9 +1,10 @@
-\begin{figure*}[t]
+\begin{figure*}[!t]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig3/DraftLatch.png}
-  \caption{\textbf{Overview of DraftLatch.}
-  Dynamic Acceptance Prediction (DAP) uses the observed draft confidence sequence to forecast future prefix acceptance probabilities and select a provisional depth by maximizing the estimated net gain.
-  One-Step Lookahead Stopping (OLS) determines whether to reassess after the next token or commit to verification one step ahead.
-  The illustrative round shows how DAP revises the proposed depth from four to five before OLS locks the final position, skipping the last prediction and synchronization step.}
+  \includegraphics[width=\linewidth]{figures/fig3/DraftLatch.pdf}
+  \caption{\textbf{DraftLatch with a single prefix forecast per decision.}
+  Both OLS branches draft $x_{m+1}$, so DAP predicts whether the target will accept the entire prefix through $m+2$.
+  In the illustrative round, $\hat p_{4,6}=0.28\le\tau$ locks the depth at five.
+  The decoder drafts $x_5$ without another DAP call or decision readback, then verifies all five proposals.
+  The target accepts the first four.}
   \label{fig:method}
 \end{figure*}

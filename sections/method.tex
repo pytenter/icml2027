@@ -2,6 +2,8 @@
 \section{Method}
 \label{sec:method}
 
+\input{figures/fig3/figure3}
+
 DraftLatch dynamically allocates speculative computation across decoding rounds by estimating the marginal benefit of extending a draft.
 \textbf{Dynamic Acceptance Prediction (DAP)} uses the evolving confidence history to predict whether a longer draft prefix will be accepted.
 \textbf{One-Step Lookahead Stopping (OLS)} exploits this forecast to determine the verification depth one drafting step early, reducing the prediction and synchronization overhead of adaptive drafting.
@@ -109,7 +111,7 @@ Based on Eq.~\eqref{eq:fixed_extension}, it applies the following decision rule 
 
 On \textbf{Continue}, the decoder generates token $m+1$ and reassesses the extended draft if another decision remains.
 On \textbf{Lock}, it commits to depth $D=m+1$, generates the final proposal, and proceeds directly to verification.
-For example, $\hat p_{4,6}\le\tau$ fixes depth five before the fifth proposal is generated.
+In Figure~\ref{fig:method}, $\hat p_{4,6}\le\tau$ fixes depth five before the fifth proposal is generated.
 
 \paragraph{Reducing decision overhead.}
 For a selected depth $D$, OLS performs $\min(D-1,K-2)$ assessments, saving one assessment relative to stepwise stopping at the same depth.
