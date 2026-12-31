@@ -1,169 +1,150 @@
+% DraftLatch Method V2.3
 \section{Method}
 \label{sec:method}
 
-\input{figures/fig3/figure3}
+DraftLatch dynamically allocates speculative computation across decoding rounds by estimating the marginal benefit of extending a draft.
+\textbf{Dynamic Acceptance Prediction (DAP)} uses the evolving confidence history to predict whether a longer draft prefix will be accepted.
+\textbf{One-Step Lookahead Stopping (OLS)} exploits this forecast to determine the verification depth one drafting step early, reducing the prediction and synchronization overhead of adaptive drafting.
 
-\begingroup
-\widowpenalty=10000
-DraftLatch separates two decisions within each speculative decoding round.
-How far is the current draft worth extending, and when should the decoder stop revising that estimate?
-As illustrated in Figure~\ref{fig:method}, the native multi-token prediction (MTP) head generates one token at a time.
-\emph{Dynamic Acceptance Prediction (DAP)} uses the confidence signals accumulated so far to forecast the acceptance of longer prefixes and propose a draft depth.
-\emph{One-Step Lookahead Stopping (OLS)} decides before the next token is generated whether to reassess afterward or proceed \mbox{directly to verification.}\par
-\endgroup
-
-\subsection{Problem Formulation}
+\subsection{Marginal Gains of Adaptive Drafting}
 \label{sec:problem_formulation}
 
-Consider a Gated DeltaNet (GDN) hybrid with target model $P$ and native MTP drafter $Q$.
-Given a committed context $\mathbf{c}$, $Q$ greedily generates a single chain of up to $K=15$ draft tokens.
-Let $m$ denote the observed draft length and $k$ a candidate verification depth.
-All candidate drafts are prefixes of the same chain.
-If the target would accept $L_K$ consecutive tokens from the full chain, the first $k$ proposals contain $A_k=\min(k,L_K)$ accepted tokens.
+Consider a Gated DeltaNet hybrid with replay-based state recovery.
+Given a committed context $\mathbf c$, the native multi-token prediction (MTP) head $Q$ greedily generates a single draft chain of up to $K=15$ tokens.
+Let $L_K$ denote the length of the longest prefix of the full chain accepted by the target model $P$.
+Under consistent greedy verification, the number of accepted proposals at depth $k$ is $A_k=\min(k,L_K)$, before accounting for sequence termination.
 
-The decoder must select a depth before observing $L_K$.
-By Equation~\eqref{eq:expected_acceptance}, the expected gain in accepted tokens from extending the draft from $m$ to $k$ equals the sum of the acceptance probabilities of the complete prefixes ending at positions $m+1$ through $k$.
-Each probability quantifies the expected contribution of one additional drafting step.
+\paragraph{The first optional token.}
+To avoid a prediction after the final proposal, DraftLatch always generates token $m+1$ after observing $m$ proposals at a decision point.
+The current decision therefore determines whether to extend the draft through at least position $m+2$.
+For $1\le m\le K-2$, let $\mathcal F_m=\sigma(\mathbf s_{1:m})$ denote the information contained in the first $m$ draft confidences on the full chain.
+These signals are observed online only if reached.
+By Eq.~\eqref{eq:expected_acceptance}, the expected marginal contribution of this first optional token is
+\begin{equation}
+  \label{eq:marginal_utility}
+  \begin{aligned}
+    q_m &:= \mathbb E[A_{m+2}-A_{m+1}\mid\mathcal F_m]\\
+        &= \Pr(L_K\ge m+2\mid\mathcal F_m).
+  \end{aligned}
+\end{equation}
+
+\paragraph{Adaptive depth allocation.}
+Let $D\in\{2,\ldots,K\}$ be the selected draft depth and $I_m=\mathbf 1\{D\ge m+2\}$.
+Each $I_m$ is $\mathcal F_m$-measurable because an earlier stop or the current decision determines whether position $m+2$ is included.
+Assigning each additional proposal a constant penalty $\tau$ in units of accepted tokens, the expected net gain over the minimum depth of two decomposes as
+\begin{equation}
+  \label{eq:depth_utility}
+  \mathbb E[A_D-A_2-\tau(D-2)]
+    =\sum_{m=1}^{K-2}\mathbb E[I_m(q_m-\tau)].
+\end{equation}
+This follows by expanding $A_D-A_2=\sum_m I_m\mathbf 1\{L_K\ge m+2\}$, conditioning each term on $\mathcal F_m$, and using $D-2=\sum_m I_m$.
+Equation~\eqref{eq:depth_utility} identifies $q_m-\tau$ as the immediate expected margin of admitting position $m+2$.
+
+\paragraph{When is further drafting beneficial?}
+For $m\le i\le K-2$, the tower property and the nesting of prefix acceptance events give
+\[
+  \mathbb E[q_i\mid\mathcal F_m]
+  =\Pr(L_K\ge i+2\mid\mathcal F_m)\le q_m.
+\]
+Consequently, the expected net gain of committing now to any fixed depth $m+2\le k\le K$, relative to stopping at $m+1$, satisfies
+\begin{equation}
+  \label{eq:fixed_extension}
+  \begin{aligned}
+    G_m(k)&:=\mathbb E[A_k-A_{m+1}\mid\mathcal F_m]-\tau(k-m-1)\\
+          &=\sum_{i=m}^{k-2}\bigl(\mathbb E[q_i\mid\mathcal F_m]-\tau\bigr)\\
+          &\le(k-m-1)(q_m-\tau).
+  \end{aligned}
+\end{equation}
+Equality holds for $k=m+2$.
+Thus, a profitable fixed-depth extension exists if and only if $q_m>\tau$.
+This motivates predicting a single marginal acceptance probability at each step.
+Reapplying this local criterion as new evidence arrives neglects the option value of future observations and does not guarantee globally optimal throughput.
 
 \subsection{Dynamic Acceptance Prediction}
 \label{sec:dap}
 
-\textbf{DAP revises predictions for the same future prefix as evidence accumulates within a round.}
-In Figure~\ref{fig:method}, DAP estimates the probability of accepting a five-token prefix after observing only two draft tokens.
-The third token provides new evidence about that same prefix while the final two positions remain undrafted.
+\paragraph{Predicting future prefix acceptance.}
+The usefulness of extending a draft depends on how far the target can accept it.
+Two drafts with similar confidence in their current proposals may differ substantially in their extension potential.
+DAP captures this distinction by estimating the probability that the entire observed prefix and the next two undrafted tokens will be accepted consecutively.
 
-\paragraph{Draft Confidence Signals.}
-At each observed position $i$, we record the probability assigned to the drafter's greedy proposal,
-\begin{equation}
-  \label{eq:draft_confidence}
-  \begin{aligned}
-    x_i &= \arg\max_v Q(v\mid\mathbf{c},x_{<i}),\\
-    s_i &= Q(x_i\mid\mathbf{c},x_{<i}).
-  \end{aligned}
-\end{equation}
-DAP retains the top-1 probabilities in generation order as $\mathbf{s}_{1:m}=[s_1,\ldots,s_m]$.
-We standardize each coordinate using its training mean and standard deviation and clip the result to $[-12,12]$ to obtain $\mathbf{z}_m$.
-The confidence signals come from existing draft logits and require no additional target evaluation.
-
-\paragraph{Future Prefix Forecasting.}
-Each observation depth $m<K$ has a separate logistic head with $K$ outputs.
-Since accepting a longer prefix requires accepting all shorter prefixes, we enforce this ordering through a cumulative minimum,
+At each position $i$, we extract the probability of the greedy proposal $x_i$ from the existing draft logits,
+\[
+  s_i=Q(x_i\mid\mathbf c,x_{<i}).
+\]
+DAP retains the ordered confidence history $\mathbf s_{1:m}$, allowing earlier observations to inform the current forecast.
+We standardize each coordinate using its training statistics and clip it to $[-12,12]$, yielding $\mathbf z_m$.
+A depth-specific logistic predictor estimates $q_m$ as
 \begin{equation}
   \label{eq:prefix_forecast}
-  \begin{aligned}
-    \tilde{\mathbf{p}}_m &= \sigma(\mathbf{W}_m\mathbf{z}_m+\mathbf{b}_m),\\
-    \hat p_{m,j} &= \min_{1\leq i\leq j}\tilde p_{m,i}.
-  \end{aligned}
+  \boxed{\hat p_{m,m+2}=\sigma\!\left(\mathbf w_m^\top\mathbf z_m+b_m\right)}
 \end{equation}
-Here, $\mathbf{W}_m\in\mathbb{R}^{K\times m}$ and $\mathbf{b}_m\in\mathbb{R}^K$ are learned parameters, and $\sigma$ denotes the elementwise sigmoid.
-The corrected estimate $\hat p_{m,j}$ approximates $\Pr(L_K\geq j\mid\mathbf{s}_{1:m})$.
-For $j>m$, this event includes acceptance of the first $m$ tokens, which are still unverified.
-We apply the cumulative minimum across all $K$ positions.
-This constrains predictions across lengths within a single assessment.
-At the next assessment, DAP appends the new confidence and switches heads, allowing the estimate for any fixed length to increase or decrease.
+where $\mathbf w_m\in\mathbb R^m$ and $\sigma$ denotes the sigmoid function.
 
-\paragraph{Predictor Training.}
-We fit the heads offline using $N=2{,}852$ decoding prefixes collected from 128 prompts with Qwen3.5-9B.
-Full-draft verification provides labels $y_{n,j}=\mathbf{1}[L_K^{(n)}\geq j]$ at every position $j$ for each example $n$.
-Each head receives only the first $m$ signals and minimizes binary cross-entropy before monotonicity correction,
-\begin{equation}
-  \label{eq:dap_training}
-  \mathcal{L}_m=\frac{1}{NK}\sum_{n=1}^{N}\sum_{j=1}^{K}
-    \ell_{\mathrm{BCE}}\!\left(\tilde p_{m,j}^{(n)},y_{n,j}\right).
-\end{equation}
-We freeze $P$ and $Q$ during training.
-The 14 heads contain only \textbf{1,785 trainable parameters} in total.
-We reuse a single set of fitted heads across Qwen3.5-9B and Qwen3.5-4B at both context lengths.
+As drafting progresses, both the available evidence and the prediction target advance by one position.
+DAP therefore continuously reassesses the benefit of allocating additional computation within each decoding round, without requiring an additional target-model forward pass.
 
-\paragraph{Utility-Based Depth Selection.}
-We assign each additional drafting step a fixed penalty $\tau=0.40$ as a proxy for its computational cost, expressed in units of accepted tokens.
-Substituting DAP's forecasts into Equation~\eqref{eq:expected_acceptance}, we select the shortest depth maximizing estimated net gain,
-\begin{equation}
-  \label{eq:depth_utility}
-  \begin{aligned}
-    U_m(k) &= \sum_{j=m+1}^{k}(\hat p_{m,j}-\tau),\\
-    \hat k_m &= \min\operatorname*{arg\,max}_{m\leq k\leq K} U_m(k).
-  \end{aligned}
-\end{equation}
-The empty sum gives $U_m(m)=0$, allowing DAP to recommend no extension.
-At $m=2$ in Figure~\ref{fig:method}, the raw predictions for lengths three through six are $(0.84,0.62,0.32,0.37)$.
-The cumulative minimum lowers the last estimate to 0.32.
-The corresponding utilities are 0.44, 0.66, 0.58, and 0.50.
-DAP therefore proposes depth four, with $U_2(4)=0.84+0.62-2\times0.40=0.66$.
+\paragraph{Training and deployment.}
+We collect fully verified drafts from 2,852 decoding round starts across 128 prompts using Qwen3.5-9B.
+With both models frozen, we independently fit logistic outputs using binary cross-entropy on prefix acceptance labels $\mathbf 1\{L_K\ge j\}$.
+At depth $m$, we retain only the output corresponding to $j=m+2$.
+The resulting 13 predictors contain just $\sum_{m=1}^{13}(m+1)=104$ learned parameters.
+We reuse the same predictors and normalization statistics across both model sizes and all evaluation tasks.
 
 \subsection{One-Step Lookahead Stopping}
 \label{sec:ols}
 
-\paragraph{Lookahead Decision.}
-After the decoder generates token $m+1$, the earliest token a revised decision could add is token $m+2$.
-DAP already estimates the probability of accepting that entire prefix.
-To see how this forecast guides reassessment, consider the marginal utility of extending a draft by one position,
-\begin{equation}
-  \label{eq:marginal_utility}
-  U_m(k+1)-U_m(k)=\hat p_{m,k+1}-\tau.
-\end{equation}
-These increments are nonincreasing by Equation~\eqref{eq:prefix_forecast}.
-If the second increment is positive, so is the first.
-Otherwise, no later increment can be positive, and ties favor shorter drafts.
-Thus, for $m+2\leq K$, in exact arithmetic,
+\paragraph{Early depth commitment.}
+Adaptive drafting introduces repeated confidence extraction, prediction, and host--device synchronization.
+OLS reduces this overhead by determining the verification depth before generating the final proposal.
+Based on Eq.~\eqref{eq:fixed_extension}, it applies the following decision rule at each reached depth $m$, with $\tau=0.40$ by default.
 \begin{equation}
   \label{eq:ols_equivalence}
-  \boxed{\hat k_m\geq m+2\iff\hat p_{m,m+2}>\tau.}
+  \boxed{d_m=
+    \begin{cases}
+      \textsf{Continue}, & \hat p_{m,m+2}>\tau,\\
+      \textsf{Lock}, & \hat p_{m,m+2}\le\tau.
+    \end{cases}}
 \end{equation}
-This equivalence explains the two-step prediction target in Figure~\ref{fig:motivation}e.
-The implementation computes Equation~\eqref{eq:depth_utility} using FP32 cumulative sums and selects the first maximizer to preserve the tie-breaking rule.
 
-\paragraph{Early Commitment and One-Step Extension.}
-When DAP proposes at least two more tokens, OLS drafts one and reassesses.
-Otherwise, OLS locks the verification depth at $m+1$.
-A one-token recommendation triggers \emph{early commitment} at the proposed depth.
-A zero-token recommendation triggers a \emph{one-step extension} beyond the utility maximizer.
-In both cases, the final token incurs drafting cost but avoids the subsequent assessment and synchronization measured in Figure~\ref{fig:motivation}f.
-At $m=K-1$, OLS always locks depth $K$.
+On \textbf{Continue}, the decoder generates token $m+1$ and reassesses the extended draft if another decision remains.
+On \textbf{Lock}, it commits to depth $D=m+1$, generates the final proposal, and proceeds directly to verification.
+For example, $\hat p_{4,6}\le\tau$ fixes depth five before the fifth proposal is generated.
 
-\begin{algorithm}[!htbp]
+\paragraph{Reducing decision overhead.}
+For a selected depth $D$, OLS performs $\min(D-1,K-2)$ assessments, saving one assessment relative to stepwise stopping at the same depth.
+The host can also prepare verification metadata while the GPU generates the final proposal, avoiding a blocking readback of its decision.
+This early commitment trades the opportunity to revise the final depth for lower control overhead.
+
+\paragraph{Verification and state recovery.}
+The target processes the last committed token and the complete draft in one forward pass.
+Given $a$ accepted proposals, ReplaySSM~\citep{liou2026replayssm} retains the first $a+1$ input records to recover the recurrent state.
+The standard greedy verifier emits the accepted prefix followed by one target token, subject to termination conditions.
+Algorithm~\ref{alg:draftlatch} summarizes the complete decoding round.
+
+\begin{algorithm}[!ht]
   \caption{DraftLatch Decoding}
   \label{alg:draftlatch}
   \small
   \renewcommand{\algorithmicrequire}{\textbf{Input}}
   \renewcommand{\algorithmicensure}{\textbf{Output}}
   \begin{algorithmic}[1]
-    \REQUIRE Target model $P$, native MTP drafter $Q$, committed context $\mathbf{c}$, decoding state $\mathcal{S}$, fitted DAP heads and normalization statistics, maximum draft depth $K$, and drafting penalty $\tau$.
-    \ENSURE Verified output tokens $\mathbf{y}$ and updated decoding state $\mathcal{S}'$.
-    \STATE $x_1 \gets \operatorname{InitializeDraft}(Q,\mathbf{c},\mathcal{S})$
-    \STATE $m \gets 1$
-    \WHILE{$m<K$}
-      \item[] \emph{Dynamic Acceptance Prediction}
-      \STATE Obtain $s_m$ using Equation~\eqref{eq:draft_confidence}
-      \STATE $\mathbf{z}_m \gets \operatorname{StandardizeAndClip}(\mathbf{s}_{1:m})$
-      \STATE $\tilde{\mathbf{p}}_m \gets \sigma(\mathbf{W}_m\mathbf{z}_m+\mathbf{b}_m)$
-      \STATE $\hat{\mathbf{p}}_m \gets \operatorname{CumMin}(\tilde{\mathbf{p}}_m)$
-      \STATE Compute $U_m(k)$ for $k=m,\ldots,K$ using~\eqref{eq:depth_utility}
-      \STATE $\hat k_m \gets \min\operatorname*{arg\,max}_{m\leq k\leq K} U_m(k)$
-      \item[] \emph{One-Step Lookahead Stopping}
-      \STATE $\mathit{lock} \gets (\hat k_m \leq m+1)$
-      \STATE $x_{m+1} \gets \operatorname{Draft}(Q,\mathbf{c},x_{1:m})$
-      \STATE $m \gets m+1$
-      \IF{$\mathit{lock}$}
+    \REQUIRE Target model $P$, MTP head $Q$, committed context $\mathbf c$, recurrent state $\mathcal S$, DAP predictors, maximum depth $K=15$, threshold $\tau=0.40$.
+    \ENSURE Committed tokens $\mathbf y$ and updated recurrent state $\mathcal S'$.
+    \STATE $\mathbf s\gets[\,]$
+    \STATE $X\gets[\operatorname{InitializeDraft}(Q,\mathbf c,\mathcal S)]$
+    \FOR{$m=1,\ldots,K-2$}
+      \STATE Append $s_m$ to $\mathbf s$
+      \STATE $\hat p_{m,m+2}\gets\operatorname{DAP}_m(\mathbf s_{1:m})$
+      \IF{$\hat p_{m,m+2}\le\tau$}
         \STATE \textbf{break}
       \ENDIF
-    \ENDWHILE
-    \item[] \emph{Verification and State Recovery}
-    \STATE $(\mathbf{y},a,\mathcal{B}) \gets \operatorname{Verify}(P,\mathbf{c},x_{1:m},\mathcal{S})$
-    \STATE $\mathcal{S}' \gets \operatorname{CommitPrefix}(\mathcal{S},\mathcal{B},a+1)$
-    \STATE \textbf{return} $\mathbf{y},\mathcal{S}'$
+      \STATE Append $\operatorname{Draft}(Q,\mathbf c,X)$ to $X$
+    \ENDFOR
+    \STATE $D\gets\operatorname{len}(X)+1$
+    \STATE Append $\operatorname{Draft}(Q,\mathbf c,X)$ to $X$ without scoring
+    \STATE $(\mathbf y,a,\mathcal B)\gets\operatorname{Verify}(P,\mathbf c,X,\mathcal S)$
+    \STATE $\mathcal S'\gets\operatorname{CommitPrefix}(\mathcal S,\mathcal B,a+1)$
+    \STATE \textbf{return} $\mathbf y,\mathcal S'$
   \end{algorithmic}
 \end{algorithm}
-
-\paragraph{Decoding Procedure.}
-Algorithm~\ref{alg:draftlatch} summarizes the decision procedure.
-In Figure~\ref{fig:method}, $\hat p_{2,4}=0.62$ exceeds $\tau$, so OLS drafts the third token and reassesses.
-The proposed depth rises from four to five.
-By Equation~\eqref{eq:ols_equivalence}, the forecast for the five-token prefix has therefore crossed the threshold, from $\hat p_{2,5}=0.32$ to $\hat p_{3,5}>0.40$.
-After the fourth token, DAP still proposes depth five.
-OLS locks that depth before generating the fifth token and skips the final DAP call.
-
-The target processes the last committed token and the draft in one forward pass.
-If $a$ proposals are accepted, ReplaySSM commits the corresponding $a+1$ input records.
-The round emits the accepted tokens and one target token, subject to stopping conditions.
-In Figure~\ref{fig:method}, the target accepts four proposals and replaces the fifth with its own prediction.

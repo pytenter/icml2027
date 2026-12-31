@@ -49,8 +49,8 @@ In column order, Best Fixed uses depths $(3,5,8,5,4)$ for 9B and $(3,5,7,5,5)$ f
 
 \paragraph{Models and workloads.}
 We evaluate Qwen3.5-9B and Qwen3.5-4B on two independent RTX 4090 GPUs with SGLang 0.5.19 \citep{zheng2024sglang}, batch size one and greedy decoding (thinking disabled, seed~1).
-All speculative methods use a single native MTP chain, FP32 GDN states, a full BF16 KV cache and a 32-slot ReplaySSM buffer \citep{liou2026replayssm}.
-We train DAP on 2,852 prefixes from 128 prompts with 9B and freeze its 1,785 parameters across models and tasks ($K=15$, $\tau=0.40$).
+All speculative methods use a 32-slot ReplaySSM buffer~\citep{liou2026replayssm}, a single native MTP chain, FP32 GDN states and a full BF16 KV cache.
+We timed DraftLatch with the original multi-output DAP, freezing all 1,785 parameters across models and tasks ($K=15$, $\tau=0.40$). It applies a cumulative minimum across prefix lengths and selects the shortest depth maximizing estimated net gain. The 104-parameter implementation in Section~\ref{sec:dap} retains only the raw $m+2$ output at each decision.
 
 We use 64 two-turn MT-Bench dialogues \citep{zheng2023judging}, 128 GSM8K problems \citep{cobbe2021training} and 128 HumanEval tasks \citep{chen2021evaluating}. All methods share the first-turn AR reply.
 For SPEED-Bench \citep{abramovich2026speed}, we use 32 high-entropy \texttt{open\_books} prompts per length (8K and 32K). We generate up to 4,096 tokens on SPEED-Bench and 1,024 elsewhere, stopping at EOS.
@@ -170,7 +170,7 @@ $m$ & $j$ & Decision & All & Given $L_{15}\ge m$ \\
 \end{table}
 
 \paragraph{Which rounds merit reassessment?}
-Both OLS paths draft token $m+1$. The earliest position a new decision can add is $j=m+2$, so OLS tests $\hat p_{m,j}>\tau$ as in Eq.~\eqref{eq:ols_equivalence}.
+Both OLS paths draft token $m+1$. The earliest position a new decision can add is $j=m+2$, so Eq.~\eqref{eq:ols_equivalence} describes the multi-output decision when evaluated with the corrected probability at $j$.
 We record each action, then force drafts to length 15 to measure acceptance of all $j$ tokens (Table~\ref{tab:dl_prefix}).
 At $m=2$, the reassessment group has higher four-token acceptance in 63 of 64 model--request pairs (Appendix~\ref{app:dl_decision}).
 At $m=3$, OLS acts on $\hat p_{3,5}$. Five-token acceptance is 79.22\% in the reassessment group and 16.60\% in the locked group. Even when the first three tokens pass verification, the gap remains 41.69 percentage points.
@@ -178,7 +178,7 @@ At $m=3$, OLS acts on $\hat p_{3,5}$. Five-token acceptance is 79.22\% in the re
 \input{sections/table_dap_dynamic}
 
 \paragraph{Do forecasts improve within a round?}
-We track $\hat p_{m,5}$ offline, fixing both the five-token target and the 22,651 SPEED-Bench rounds (Table~\ref{tab:dl_five}). Both metrics improve at each step in all four settings. From $m=1$ to $4$, AUROC rises by 0.056--0.079 and Brier score falls by 0.074--0.090. All eight pointwise 95\% intervals exclude zero. For the 8,172 rounds that reach $m=4$ under OLS, AUROC rises by 0.055--0.103 from $m=3$ to $4$ alone (Appendix~\ref{app:fixed}).
+We track the multi-output head's five-token forecast offline, fixing both the five-token target and the 22,651 SPEED-Bench rounds (Table~\ref{tab:dl_five}). Both metrics improve at each step in all four settings. From $m=1$ to $4$, AUROC rises by 0.056--0.079 and Brier score falls by 0.074--0.090. All eight pointwise 95\% intervals exclude zero. For the 8,172 rounds that reach $m=4$ under OLS, AUROC rises by 0.055--0.103 from $m=3$ to $4$ alone (Appendix~\ref{app:fixed}).
 
 Later forecasts have a shorter horizon. We therefore fix $m=3$, leaving two tokens undrafted. With cross-fitted heads predicting the same five-token event, using all three scores instead of the latest alone raises AUROC by 0.037--0.061 and lowers Brier score by 0.032--0.043 (Table~\ref{tab:dl_confidence}).
 
