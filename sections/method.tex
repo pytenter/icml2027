@@ -1,4 +1,4 @@
-% DraftLatch Method V2.3
+% DraftLatch Method V2.3 (single104)
 \section{Method}
 \label{sec:method}
 
@@ -70,7 +70,7 @@ The usefulness of extending a draft depends on how far the target can accept it.
 Two drafts with similar confidence in their current proposals may differ substantially in their extension potential.
 DAP captures this distinction by estimating the probability that the entire observed prefix and the next two undrafted tokens will be accepted consecutively.
 
-At each position $i$, we extract the probability of the greedy proposal $x_i$ from the existing draft logits,
+At each assessed position $i$, we extract the probability of the greedy proposal $x_i$ from the existing draft logits,
 \[
   s_i=Q(x_i\mid\mathbf c,x_{<i}).
 \]
@@ -88,9 +88,9 @@ DAP therefore continuously reassesses the benefit of allocating additional compu
 
 \paragraph{Training and deployment.}
 We collect fully verified drafts from 2,852 decoding round starts across 128 prompts using Qwen3.5-9B.
-With both models frozen, we independently fit logistic outputs using binary cross-entropy on prefix acceptance labels $\mathbf 1\{L_K\ge j\}$.
-At depth $m$, we retain only the output corresponding to $j=m+2$.
-The resulting 13 predictors contain just $\sum_{m=1}^{13}(m+1)=104$ learned parameters.
+With the target and drafter frozen, we fit a logistic predictor at each depth $m=1,\ldots,13$ using binary cross-entropy on $\mathbf 1\{L_{15}\ge m+2\}$.
+Each decision evaluates only the predictor for the current depth and thresholds its output directly.
+Together, the 13 independently fitted predictors contain $\sum_{m=1}^{13}(m+1)=104$ weights and biases.
 We reuse the same predictors and normalization statistics across both model sizes and all evaluation tasks.
 
 \subsection{One-Step Lookahead Stopping}
@@ -109,14 +109,13 @@ Based on Eq.~\eqref{eq:fixed_extension}, it applies the following decision rule 
     \end{cases}}
 \end{equation}
 
-On \textbf{Continue}, the decoder generates token $m+1$ and reassesses the extended draft if another decision remains.
+On \textbf{Continue}, the decoder drafts token $m+1$ and reassesses if $m<K-2$. At $m=K-2$, it completes the draft to $K$ without another assessment.
 On \textbf{Lock}, it commits to depth $D=m+1$, generates the final proposal, and proceeds directly to verification.
 In Figure~\ref{fig:method}, $\hat p_{4,6}\le\tau$ fixes depth five before the fifth proposal is generated.
 
 \paragraph{Reducing decision overhead.}
-For a selected depth $D$, OLS performs $\min(D-1,K-2)$ assessments, saving one assessment relative to stepwise stopping at the same depth.
-The host can also prepare verification metadata while the GPU generates the final proposal, avoiding a blocking readback of its decision.
-This early commitment trades the opportunity to revise the final depth for lower control overhead.
+OLS makes $\min(D-1,K-2)$ assessments, one fewer than stepwise stopping at the same depth $D$.
+Forgoing a final revision avoids a blocking readback and lets the host prepare verification metadata while the GPU generates the last proposal.
 
 \paragraph{Verification and state recovery.}
 The target processes the last committed token and the complete draft in one forward pass.
@@ -136,7 +135,7 @@ Algorithm~\ref{alg:draftlatch} summarizes the complete decoding round.
     \STATE $\mathbf s\gets[\,]$
     \STATE $X\gets[\operatorname{InitializeDraft}(Q,\mathbf c,\mathcal S)]$
     \FOR{$m=1,\ldots,K-2$}
-      \STATE Append $s_m$ to $\mathbf s$
+      \STATE Append the confidence $s_m$ of $x_m$ to $\mathbf s$
       \STATE $\hat p_{m,m+2}\gets\operatorname{DAP}_m(\mathbf s_{1:m})$
       \IF{$\hat p_{m,m+2}\le\tau$}
         \STATE \textbf{break}

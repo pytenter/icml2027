@@ -1,4 +1,4 @@
-% DraftLatch Experiments V2.4
+% DraftLatch Experiments V2.4 (single104)
 \section{Experiments}
 \label{sec:experiments}
 
@@ -48,7 +48,7 @@ In column order, Best Fixed uses depths $(3,5,8,5,4)$ for 9B and $(3,5,7,4,4)$ f
 \paragraph{Models and workloads.}
 We evaluate Qwen3.5-9B and Qwen3.5-4B on two independent RTX 4090 D GPUs using SGLang 0.5.19 \citep{zheng2024sglang} with batch size one and greedy decoding (thinking disabled).
 All speculative methods use native MTP, a 32-slot ReplaySSM buffer~\citep{liou2026replayssm}, FP32 GDN states, and a full BF16 KV cache.
-DraftLatch shares the same 104 DAP parameters learned on 9B across both models and all workloads, with $K=15$ and $\tau=0.40$.
+Both models use the same 104 DAP parameters learned on 9B, with $K=15$ and $\tau=0.40$ unless varied explicitly.
 
 We evaluate 64 two-turn MT-Bench dialogues \citep{zheng2023judging}, 128 GSM8K problems \citep{cobbe2021training}, 128 HumanEval tasks \citep{chen2021evaluating}, and 32 high-entropy SPEED-Bench prompts \citep{abramovich2026speed} per context length (8K and 32K). Generation is capped at 4,096 tokens for SPEED-Bench and 1,024 elsewhere.
 
@@ -103,7 +103,7 @@ Forecast-driven depth allocation accounts for most of the throughput improvement
 The resulting throughput gains of \textbf{12.11\% and 10.83\%} demonstrate the benefit of allocating speculative computation according to the predicted acceptance potential of each round.
 
 \paragraph{One-step lookahead stopping.}
-OLS reduces DAP calls per 1,000 output tokens by \textbf{13.68\% and 13.36\%} on 9B and 4B, respectively. It also increases average draft depth by 7.51\% and 8.79\%, partially offsetting the savings from fewer decisions. The resulting net throughput gains are 0.27\% and 1.30\%.
+Relative to Stepwise, OLS reduces DAP calls per 1,000 output tokens by \textbf{13.68\% and 13.36\%} on 9B and 4B, respectively. It also increases average draft depth by 7.51\% and 8.79\%, partially offsetting the savings from fewer decisions. The resulting net throughput gains are 0.27\% and 1.30\%.
 
 To isolate the avoided execution cost, we restore the final prediction and host readback at fixed depths $k\in\{3,5,8,12\}$ while discarding their results. Across 256 matched pairs with identical drafting and verification trajectories, omitting the final decision saves \textbf{0.659--0.688~ms per verification} and improves throughput by \textbf{1.19--4.17\%} (Appendix~\ref{app:measure}).
 
@@ -143,7 +143,7 @@ Model & Workload & Depth & Output & Time & Tok/s \\
 \label{sec:exp_analysis}
 
 \paragraph{Where does the speedup come from?}
-DraftLatch delivers more tokens per round in all ten settings (Table~\ref{tab:dl_breakdown}). On 9B at 8K, it shortens drafts by 24.65\% while increasing output by 6.25\%, reducing round time by 9.80\%. At 32K, it extends drafts by 17.64\%, increasing output by 23.19\% at a 6.40\% time cost. These opposite adjustments illustrate how adaptive depth allocation mitigates both excessive drafting and premature stopping.
+DraftLatch delivers more tokens per round in all ten settings (Table~\ref{tab:dl_breakdown}). On 9B at 8K, drafts shrink by 24.65\%, yet output per round rises by 6.25\% and round time falls by 9.80\%. At 32K, drafts grow by 17.64\%, lifting output by 23.19\% at a 6.40\% time cost.
 
 \paragraph{Which rounds merit further drafting?}
 We replay 22,651 SPEED-Bench round starts with drafts forced to depth 15. At each reached depth $m$, we group rounds by OLS action and measure acceptance through the first optional token, $L_K\geq m+2$ (Appendix~\ref{app:dl_decision}).
@@ -174,7 +174,7 @@ At $m=2$, four-token acceptance reaches 74.16\% for \textsf{Continue} and 11.75\
 At $m=2$, incorporating confidence history improves cross-fitted AUROC by 0.028--0.032 and reduces Brier score by 0.021--0.025 across all four model--length settings compared with using the latest confidence alone. The corresponding throughput changes range from $-0.68\%$ to $+1.06\%$, highlighting the distinction between prediction accuracy and execution efficiency (Table~\ref{tab:dl_confidence}).
 
 \paragraph{Sensitivity to the drafting penalty.}
-The drafting penalty $\tau$ balances the marginal benefit of extending a draft against its computational cost. We fixed $\tau=0.40$ before the main evaluation, following a preliminary development study in which this shared penalty slightly outperformed length-specific settings of 0.353 and 0.378 for 8K and 32K, respectively.
+OLS extends a draft beyond the next token only when its predicted benefit exceeds $\tau$. We fixed $\tau=0.40$ on development data before the main evaluation and used it across models and workloads. We then tested how much throughput further tuning could recover.
 
 Across a nine-point sweep from 0.20 to 0.60, the default retains \textbf{over 99.3\% of the highest measured throughput on both models} (Figure~\ref{fig:dl_tau}). Higher $\tau$ shortens drafts. On 9B, raising $\tau$ from 0.40 to 0.50 reduces round time by 5.14\% and output per round by 5.35\%, leaving throughput nearly unchanged.
 

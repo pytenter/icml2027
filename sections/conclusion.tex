@@ -4,8 +4,8 @@
 \begingroup
 \hyphenpenalty=10000
 DraftLatch helps GDN hybrids with replay-based recovery decide which rounds merit deeper speculation and when to stop reassessing draft depth.
-As each draft grows, DAP revises acceptance forecasts for longer prefixes.
-OLS uses these forecasts to lock the verification depth one token ahead.
+At each decision, DAP estimates the probability of accepting the full prefix through the first optional token.
+OLS uses this estimate to lock the depth one token early, saving a final prediction and readback.
 Across four benchmarks, DraftLatch improves single-request decoding throughput over Best Fixed by 9.72\% on Qwen3.5-9B and 9.35\% on Qwen3.5-4B.
 Output per round rises in all ten settings, and round time also falls in the two with shorter drafts.\par
 \endgroup

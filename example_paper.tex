@@ -142,7 +142,7 @@ Speculative decoding accelerates autoregressive generation by allowing a target 
   \caption{\textbf{Choosing when to stop drafting.}
     A fixed depth can waste work in one round and cut a promising draft short in another.
     SVIP and SpecDec++ use signals from the current draft.
-    DraftLatch uses forecasts of future prefix acceptance (blue) to lock the stopping depth one step ahead (padlocks).}
+    DraftLatch makes one prefix forecast per decision. Blue tokens are drafted in sequence. Each padlock marks the depth fixed one step ahead.}
   \label{fig:draftlatch}
 \end{figure}
 
@@ -150,11 +150,11 @@ In hybrid models with Gated DeltaNet (GDN) layers, the memory cost of supporting
 
 The answer depends in part on which rounds receive those additional drafting steps. Even within a single request, a fixed depth can cut short long acceptance chains in some rounds and waste computation in others. To isolate the effect of allocation, we conducted an offline analysis of 32 SPEED-Bench development examples. We held the decoding prefixes fixed and randomly permuted draft lengths within each request. Across two model sizes and two context lengths, our adaptive allocation yielded \textbf{17.96\%--27.85\% more output tokens per round} than random reassignment with the same total number of draft tokens (Section~\ref{sec:motivation}).
 
-To allocate drafting steps effectively, the decoder must anticipate the benefit of tokens it has yet to generate (Figure~\ref{fig:draftlatch}). SpecDec++ estimates the risk of rejection within the current draft \citep{huang2025specdec}, while SVIP uses draft entropy as a stopping signal \citep{zhang2025draft}. Yet \textbf{two drafts that are equally likely to be accepted in full may differ in how far they can be extended.} For parallel drafting, AMTP predicts prefix acceptance at multiple depths before each round \citep{anand2026adaptive}. We study GDN hybrids whose native multi-token prediction (MTP) head extends a draft one token at a time. Each new token provides additional information that can refine these forecasts within the same round.
+To allocate drafting steps effectively, the decoder must anticipate the benefit of tokens it has yet to generate (Figure~\ref{fig:draftlatch}). SpecDec++ estimates the risk of rejection within the current draft \citep{huang2025specdec}, while SVIP uses draft entropy as a stopping signal \citep{zhang2025draft}. Yet \textbf{two drafts that are equally likely to be accepted in full may differ in how far they can be extended.} For parallel drafting, AMTP predicts prefix acceptance at multiple depths before each round \citep{anand2026adaptive}. We study GDN hybrids whose native multi-token prediction (MTP) head extends a draft one token at a time. Each new token provides fresh evidence for the next decision within the round.
 
-Updating these forecasts at every step incurs prediction and synchronization costs. Suppose the decoder expects only one more draft token to be worthwhile. It can generate that token and reassess, or decide in advance to verify immediately afterward. Committing early saves one assessment but gives up the opportunity to revise the draft length once more. \textbf{The value of generating another token can thus differ from the value of making another drafting decision.}
+Updating a forecast at each step incurs prediction and synchronization costs. Suppose the decoder expects only one more draft token to be worthwhile. It can generate that token and reassess, or decide in advance to verify immediately afterward. Committing early saves one assessment but gives up the opportunity to revise the draft length once more. \textbf{The value of generating another token can thus differ from the value of making another drafting decision.}
 
-We introduce \textbf{DraftLatch} for adaptive speculative decoding in GDN hybrids with replay-based state recovery. \emph{Dynamic Acceptance Prediction (DAP)} forecasts the probability that the target will accept a longer prefix in full. For example, DAP can estimate this probability for a four-token prefix using only the drafter's confidence scores for the first two tokens. Each new confidence score advances the prediction target by one position. When the predicted probability exceeds a fixed threshold, \emph{One-Step Lookahead Stopping (OLS)} drafts one token and reassesses if another decision remains. Otherwise, OLS locks the verification depth one step ahead, drafts one final token, and proceeds directly to verification.
+We introduce \textbf{DraftLatch} for adaptive speculative decoding in GDN hybrids with replay-based state recovery. \emph{Dynamic Acceptance Prediction (DAP)} uses the first $m$ confidence scores to estimate the probability of accepting all $m+2$ tokens. For example, DAP can estimate this probability for a four-token prefix using only the drafter's confidence scores for the first two tokens. Each new confidence score advances the prediction target by one position. When the predicted probability exceeds a fixed threshold, \emph{One-Step Lookahead Stopping (OLS)} drafts one token and reassesses if another decision remains. Otherwise, OLS locks the verification depth one step ahead, drafts one final token, and proceeds directly to verification.
 
 Our main contributions are as follows.
 
@@ -163,7 +163,7 @@ Our main contributions are as follows.
     We show how the allocation of a fixed budget of draft tokens across rounds affects the number of tokens delivered per round, and measure the latency of repeated depth assessments.
 
     \item \textbf{Method.}
-    DraftLatch uses DAP to direct computation toward rounds with longer predicted acceptance chains and OLS to stop reassessing draft length before drafting ends.
+    DAP uses one prefix forecast at a time to allocate more work to promising rounds. OLS locks the depth one step early to reduce decision overhead.
 
     \item \textbf{Evaluation.}
     Across MT-Bench, GSM8K, HumanEval, and SPEED-Bench, DraftLatch achieves geometric mean decoding speedups of $\mathbf{2.59\times}$ and $\mathbf{2.52\times}$ over numerically aligned standard autoregressive decoding on Qwen3.5-9B and Qwen3.5-4B, respectively. It improves single-request decoding throughput by \textbf{9.72\%} and \textbf{9.35\%}, respectively, over the best fixed depths selected on development data.
@@ -209,9 +209,9 @@ Which rounds merit additional drafting steps? Let $A_k=\min(k,L_{15})$ denote th
   \mathbb{E}[A_k-A_m\mid\mathbf{s}_{1:m}]
   =\sum_{j=m+1}^{k}\Pr(L_{15}\geq j\mid\mathbf{s}_{1:m}).
 \end{equation}
-Figure~\ref{fig:motivation}e evaluates cross-fitted predictions of $L_{15}\geq m+2$ from the first $m$ signals. Predicting acceptance of all four tokens from two signals yields AUROCs of 0.896--0.922 across configurations. On 9B at 32K, predicting acceptance of all five tokens from three signals yields an AUROC of 0.923. These results motivate \emph{Dynamic Acceptance Prediction (DAP)}, which estimates the marginal benefit of extending the draft beyond the next token.
+If token $m+1$ is already planned, the first optional token contributes exactly when $L_{15}\ge m+2$. Figure~\ref{fig:motivation}e shows how well the first $m$ scores predict this event. Cross-fitted AUROC is 0.896--0.922 for $m=2$ and reaches 0.923 for $m=3$ on 9B at 32K. These results motivate \emph{Dynamic Acceptance Prediction (DAP)}, which estimates the marginal benefit of extending the draft beyond the next token.
 
-The same forecasts can inform when to stop reassessing draft depth. Suppose the decoder has generated three tokens and plans to draft a fourth. Reassessing afterward can increase output only if drafting continues and the target accepts at least five tokens. To measure the cost of reassessment, we force two execution paths to verify identical drafts at the same depth. On RTX 4090 GPUs, performing one final reassessment and discarding its result adds 1.62--1.77~ms per round across depths 3, 5, 8, and 12 (Figure~\ref{fig:motivation}f). This motivates \emph{One-Step Lookahead Stopping (OLS)}, which uses DAP's forecast to decide whether to reassess after the next token or proceed directly to verification.
+After three proposals, for example, reassessing after the fourth can increase output only if the target would accept at least five. What does that extra decision cost? We compare two paths that verify identical drafts at fixed depths of 3, 5, 8 and 12. On RTX 4090 D GPUs, making one final prediction and reading it back before discarding it adds 0.659--0.688~ms per verification (Figure~\ref{fig:motivation}f). This motivates \emph{One-Step Lookahead Stopping (OLS)}, which uses DAP's forecast to decide whether to reassess after the next token or proceed directly to verification.
 
 
 \input{sections/method}

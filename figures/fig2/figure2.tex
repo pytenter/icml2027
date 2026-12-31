@@ -22,7 +22,7 @@
   (b) Stars mark peak ReplaySSM throughput on SPEED-Bench 32K. Arrows show the drop from each peak to $k=15$.
   (c) In 5,663 offline rounds (9B, 32K), each of the 16 requests had accepted prefix lengths $L_{15}$ both below and above $k=4$. Bars are sorted by the fraction of 15-token drafts with $L_{15}>4$.
   (d) Output per round for DraftLatch and its shuffled depths at equal budget per request.
-  (e) Cross-fitted AUROC for predicting acceptance of all $m+2$ tokens after observing $m$.
-  (f) Extra latency of the final reassessment with paired 95\% confidence intervals.}
+  (e) Cross-fitted AUROC for predicting $L_{15}\ge m+2$ from $m$ confidence scores.
+  (f) Extra time per verification for a final prediction and readback on RTX 4090 D, with paired 95\% confidence intervals.}
   \label{fig:motivation}
 \end{figure*}
