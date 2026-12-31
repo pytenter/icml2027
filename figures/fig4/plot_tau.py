@@ -1,36 +1,64 @@
-"""One-column Figure 4. Input: the released tables/aggregate.csv for the nine-point sweep."""
-from pathlib import Path
-import matplotlib as mpl
-mpl.use('Agg')
-import matplotlib.pyplot as plt
-import numpy as np
+"""Rebuild Figure 4 from the nine-point single-output sweep on RTX 4090 D.
+
+The CSV gives percentage changes from tau=0.40 and paired percentile
+intervals. The figure uses the four-benchmark decoding aggregates.
+"""
 import csv
-root=Path(__file__).resolve().parent
-mpl.rcParams.update({'font.family':'Liberation Sans','font.size':8.3,'text.color':'#20303c','axes.labelcolor':'#20303c','axes.edgecolor':'#4a5967','axes.linewidth':.6,'xtick.color':'#26333f','ytick.color':'#26333f','axes.spines.top':False,'axes.spines.right':False,'xtick.labelsize':7.3,'ytick.labelsize':7.7,'xtick.major.size':2.3,'ytick.major.size':2.3,'xtick.major.width':.6,'ytick.major.width':.6,'xtick.major.pad':2,'ytick.major.pad':2,'mathtext.fontset':'stixsans','pdf.fonttype':42,'ps.fonttype':42})
-with (root/'aggregate.csv').open() as f:
- records=[r for r in csv.DictReader(f) if r['scope']=='four' and r['metric']=='decode']
-W,H=234,126
-fig=plt.figure(figsize=(W/72,H/72),facecolor='white')
-ax=fig.add_axes([27/W,25/H,198/W,97/H])
-ax.set_xlim(.188,.612)
-ax.set_ylim(-6.48,1.63)
-ax.set_yticks([-6,-4,-2,0,1])
-ticks=np.arange(20,61,5)/100.
-ax.set_xticks(ticks,labels=[f'{t:.2f}' for t in ticks])
-ax.get_xticklabels()[4].set_fontweight('bold')
-ax.set_axisbelow(True)
-ax.grid(axis='y',color='#dfe6ea',linewidth=.45)
-ax.axhline(0,color='#87929e',lw=.58)
-ax.axvline(.4,color='#63707e',lw=.8,ls=(0,(3,2)))
-ax.set_ylabel('Throughput change (%)',labelpad=1.6)
-ax.set_xlabel(r'Drafting penalty $\tau$',labelpad=1.4)
-for m,col,mark,ls in [('9B','#3569a2','o','-'),('4B','#138367','s',(0,(3,1.6)))]:
- r=sorted([q for q in records if q['model']==m],key=lambda q:float(q['tau']))
- x,y,lo,hi=[np.array([float(i[k]) for i in r]) for k in ('tau','gain_vs_040_pct','lo95','hi95')]
- assert np.allclose(x,ticks) and np.all(lo<=y) and np.all(hi>=y)
- ax.fill_between(x,lo,hi,lw=0,color=col,alpha=.135)
- ax.plot(x,y,marker=mark,color=col,lw=1.15,markersize=(4.2 if m=='9B' else 3.6),markeredgewidth=(.48 if m=='9B' else .89),markeredgecolor=('white' if m=='9B' else col),markerfacecolor=(col if m=='9B' else 'white'),linestyle=ls,label='Qwen3.5-'+m,zorder=3)
-ax.legend(loc='lower right', frameon=False, handlelength=2.2,handletextpad=.52,labelspacing=.34,borderpad=.24,fontsize=7.8)
-ax.annotate('Default',xy=(.4,-5.35),xytext=(-3,0),textcoords='offset points',ha='right',va='center',color='#556273',fontsize=7.45)
-fig.savefig(root/'DraftLatch_Tau.pdf',metadata={'Title':'Sensitivity of decoding throughput to the drafting penalty'})
-fig.savefig(root/'DraftLatch_Tau.png',dpi=240)
+from pathlib import Path
+
+import matplotlib as mpl
+mpl.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FormatStrFormatter
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent
+with (ROOT / "aggregate.csv").open(encoding="utf-8", newline="") as f:
+    rows = [r for r in csv.DictReader(f)
+            if r["scope"] == "four" and r["metric"] == "decode"]
+
+mpl.rcParams.update({
+    "font.family": "DejaVu Sans", "font.size": 10, "mathtext.fontset": "dejavusans",
+    "pdf.fonttype": 42, "text.color": "#202c39", "axes.labelcolor": "#202c39",
+    "xtick.color": "#293542", "ytick.color": "#293542", "axes.axisbelow": True,
+})
+fig, ax = plt.subplots(figsize=(6.25, 3.05), dpi=325)
+fig.subplots_adjust(left=.121, right=.986, bottom=.197, top=.954)
+ticks = np.arange(20, 61, 5) / 100
+for model, color, marker, style in [
+    ("9B", "#1765A3", "o", "-"), ("4B", "#BC501E", "s", (0, (4, 2))),
+]:
+    data = sorted((r for r in rows if r["model"] == model), key=lambda r: float(r["tau"]))
+    x, y, lo, hi = (np.array([float(r[col]) for r in data])
+                    for col in ("tau", "gain_vs_040_pct", "lo95", "hi95"))
+    assert np.array_equal(x, ticks) and y[4] == 0
+    assert (lo <= y).all() and (y <= hi).all()
+    ax.fill_between(x, lo, hi, color=color, alpha=.13, linewidth=0)
+    ax.plot(x, y, marker=marker, linestyle=style, color=color, label="Qwen3.5-" + model,
+            lw=1.8, ms=5, markeredgewidth=.8, markeredgecolor="white", zorder=5)
+
+ax.axvline(.4, color="#566475", linewidth=1.05, ls=(0, (3, 2)), zorder=1)
+ax.axhline(0, color="#738193", linewidth=.86, zorder=1)
+ax.set_xticks(ticks)
+ax.set_xlim(.186, .614)
+ax.set_ylim(-7.05, 2.05)
+ax.set_yticks(np.arange(-6, 3, 2))
+ax.yaxis.grid(True, color="#dae0e6", lw=.65)
+ax.xaxis.set_major_formatter(FormatStrFormatter("%.2f"))
+ax.tick_params(axis="both", length=3, width=.75, labelsize=9.2, pad=4)
+ax.spines[["top", "right"]].set_visible(False)
+for side in ["bottom", "left"]:
+    ax.spines[side].set_color("#758193")
+    ax.spines[side].set_linewidth(.75)
+ax.set_xlabel(r"Drafting penalty $\tau$", labelpad=5, fontsize=10.5)
+ax.set_ylabel("Decode throughput change (%)", labelpad=5, fontsize=10.3)
+ax.legend(loc="lower right", frameon=False, handlelength=2.1, fontsize=9.6,
+          borderaxespad=.45, handletextpad=.65)
+ax.text(.391, -5.83, "Default", ha="right", va="center", fontsize=9.35, color="#415263")
+ax.get_xticklabels()[4].set_fontweight("bold")
+options = dict(facecolor="white", bbox_inches="tight", pad_inches=.055)
+fig.savefig(ROOT / "DraftLatch_Tau.pdf", **options,
+            metadata={"Title": "Sensitivity of decoding throughput to the drafting penalty",
+                      "CreationDate": None})
+fig.savefig(ROOT / "DraftLatch_Tau.png", **options)
+plt.close(fig)

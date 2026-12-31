@@ -128,7 +128,7 @@ Even within a single request, longer drafts can reduce verification rounds when 
 The challenge is to balance the time saved by adapting draft length against the prediction and synchronization costs of deciding when to stop.
 We introduce \textbf{DraftLatch}, which uses draft confidence histories to predict the marginal benefit of extending a draft beyond the next token.
 When that benefit falls at or below a fixed threshold, DraftLatch commits to one final draft token, avoiding another prediction and synchronization step.
-Across four benchmarks on Qwen3.5-9B and Qwen3.5-4B, the multi-output implementation of DraftLatch achieves $2.61\times$ and $2.60\times$ speedups over numerically aligned standard autoregressive decoding, respectively, and improves single-request decoding throughput by 8.90--9.33\% over the best fixed depths selected on development data.
+Across four benchmarks on Qwen3.5-9B and Qwen3.5-4B, DraftLatch achieves $2.59\times$ and $2.52\times$ speedups over numerically aligned standard autoregressive decoding, respectively, and improves single-request decoding throughput by 9.35--9.72\% over the best fixed depths selected on development data.
 \end{abstract}
 
 \section{Introduction}
@@ -166,7 +166,7 @@ Our main contributions are as follows.
     DraftLatch uses DAP to direct computation toward rounds with longer predicted acceptance chains and OLS to stop reassessing draft length before drafting ends.
 
     \item \textbf{Evaluation.}
-    Across MT-Bench, GSM8K, HumanEval, and SPEED-Bench, our multi-output implementation achieves geometric mean decoding speedups of $\mathbf{2.61\times}$ and $\mathbf{2.60\times}$ over numerically aligned standard autoregressive decoding on Qwen3.5-9B and Qwen3.5-4B, respectively. It improves single-request decoding throughput by \textbf{9.33\%} and \textbf{8.90\%}, respectively, over the best fixed depths selected on development data.
+    Across MT-Bench, GSM8K, HumanEval, and SPEED-Bench, DraftLatch achieves geometric mean decoding speedups of $\mathbf{2.59\times}$ and $\mathbf{2.52\times}$ over numerically aligned standard autoregressive decoding on Qwen3.5-9B and Qwen3.5-4B, respectively. It improves single-request decoding throughput by \textbf{9.72\%} and \textbf{9.35\%}, respectively, over the best fixed depths selected on development data.
 \end{itemize}
 
 \section{Related Work}
@@ -191,7 +191,7 @@ Token-level speculation policies dynamically determine when to terminate draftin
 
 Replay-based state recovery substantially reduces the memory cost of deeper speculation in GDN hybrids. On Qwen3.5-9B, we measure peak GPU memory allocation across 104 GSM8K development prompts, using each recovery scheme's peak at draft depth $k=1$ as its baseline. Increasing $k$ from 1 to 15 raises peak allocation by 1,416~MiB with per-position state snapshots and by only 72~MiB with ReplaySSM (Figure~\ref{fig:motivation}a). This reduction provides greater flexibility in selecting draft depths under a fixed memory budget.
 
-Greater flexibility, however, does not guarantee higher throughput, as each additional token still requires a sequential drafting step. We sweep fixed draft depths from 1 to 15 on SPEED-Bench 32K with ReplaySSM (Figure~\ref{fig:motivation}b). Qwen3.5-9B reaches its peak throughput of 108.3~tokens/s at $k=4$, while Qwen3.5-4B reaches 194.3~tokens/s at $k=5$. At $k=15$, throughput drops by 35.0\% and 29.0\% relative to their respective peaks. How often would a fifth draft token still increase output for the 9B model?
+Greater flexibility, however, does not guarantee higher throughput, as each additional token still requires a sequential drafting step. In a preliminary study, we sweep fixed draft depths from 1 to 15 on SPEED-Bench 32K with ReplaySSM (Figure~\ref{fig:motivation}b). Qwen3.5-9B reaches its peak throughput of 108.3~tokens/s at $k=4$, while Qwen3.5-4B reaches 194.3~tokens/s at $k=5$. At $k=15$, throughput drops by 35.0\% and 29.0\% relative to their respective peaks. How often would a fifth draft token still increase output for the 9B model?
 
 \subsection{Allocating Speculative Computation Across Rounds}
 \label{sec:motivation_allocation}
@@ -211,7 +211,7 @@ Which rounds merit additional drafting steps? Let $A_k=\min(k,L_{15})$ denote th
 \end{equation}
 Figure~\ref{fig:motivation}e evaluates cross-fitted predictions of $L_{15}\geq m+2$ from the first $m$ signals. Predicting acceptance of all four tokens from two signals yields AUROCs of 0.896--0.922 across configurations. On 9B at 32K, predicting acceptance of all five tokens from three signals yields an AUROC of 0.923. These results motivate \emph{Dynamic Acceptance Prediction (DAP)}, which estimates the marginal benefit of extending the draft beyond the next token.
 
-The same forecasts can inform when to stop reassessing draft depth. Suppose the decoder has generated three tokens and plans to draft a fourth. Reassessing afterward can increase output only if drafting continues and the target accepts at least five tokens. To measure the cost of reassessment, we force two execution paths to verify identical drafts at the same depth. Across depths 3, 5, 8, and 12, performing one final reassessment and discarding its result adds 1.62--1.77~ms per round (Figure~\ref{fig:motivation}f). This motivates \emph{One-Step Lookahead Stopping (OLS)}, which uses DAP's forecast to decide whether to reassess after the next token or proceed directly to verification.
+The same forecasts can inform when to stop reassessing draft depth. Suppose the decoder has generated three tokens and plans to draft a fourth. Reassessing afterward can increase output only if drafting continues and the target accepts at least five tokens. To measure the cost of reassessment, we force two execution paths to verify identical drafts at the same depth. On RTX 4090 GPUs, performing one final reassessment and discarding its result adds 1.62--1.77~ms per round across depths 3, 5, 8, and 12 (Figure~\ref{fig:motivation}f). This motivates \emph{One-Step Lookahead Stopping (OLS)}, which uses DAP's forecast to decide whether to reassess after the next token or proceed directly to verification.
 
 
 \input{sections/method}

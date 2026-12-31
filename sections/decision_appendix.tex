@@ -10,7 +10,7 @@ At each depth $m$, the blue curve shows rounds in which DraftLatch would reasses
 \end{figure}
 
 \paragraph{Evaluation and development inputs.}
-Table~\ref{tab:dl_main} uses a fixed evaluation set. We selected Best Fixed on separate inputs, with 16 MT-Bench dialogues, 32 GSM8K problems, 32 HumanEval tasks and development prompts at each SPEED-Bench length. The main SPEED-Bench panel reuses a previously held-out split screened against known project training and evaluation inputs. Tables~\ref{tab:dl_ablation}, \ref{tab:dl_prefix} and~\ref{tab:dl_five} use the SPEED-Bench development split. We use the same frozen DAP heads throughout the main evaluation.
+Table~\ref{tab:dl_main} uses a fixed evaluation set. We selected Best Fixed on separate inputs, with 16 MT-Bench dialogues, 32 GSM8K problems, 32 HumanEval tasks and 16 development prompts at each SPEED-Bench length. The main SPEED-Bench panel reuses a previously held-out split screened against known project training and evaluation inputs. Tables~\ref{tab:dl_ablation} and~\ref{tab:dl_prefix} use the SPEED-Bench development split. We use the same frozen DAP heads throughout the main evaluation.
 
 \paragraph{Evaluation protocol.}
 We use 16 SPEED-Bench development prompts per context length and evaluate both models on the same 32 prompts. We retain 22,651 round starts with more than 16 output tokens remaining. The controller operates normally until it locks the verification depth. Only then do we complete the draft to length 15 to measure $L_{15}$. This lets us observe the outcome of an extension even for rounds in which the controller would have stopped. These forced runs do not enter the throughput measurements.

@@ -1,9 +1,82 @@
 \clearpage
-\section{Within-Round Forecasts and Penalty Sensitivity}
+\section{Drafting Penalty Selection and Sensitivity}
 \label{app:fixed}
 
+\paragraph{Choosing the default.}
+On 32 SPEED-Bench development prompts, replacing the precursor controller's length-specific penalties (0.3534 at 8K and 0.3782 at 32K) with 0.40 increased throughput by 0.465\% on 9B and 0.537\% on 4B. The paired 95\% intervals were $[0.101,0.900]\%$ and $[0.147,1.114]\%$, respectively. We fixed this default before evaluating the 104-parameter predictor.
+
+\paragraph{Nine-point sweep on RTX 4090 D.}
+Each workload contributes eight examples, reusing short-context evaluation inputs and SPEED-Bench development prompts. With the weighting in Appendix~\ref{app:measure}, the default falls 0.63\% below the measured peak on 9B ($\tau=0.45$) and 0.24\% below it on 4B ($\tau=0.50$).
+
+\begin{table}[!ht]
+\caption{\textbf{Nine-point sensitivity of decoding throughput (\%).} Changes from $\tau=0.40$ by length and across all four benchmarks. Bold marks row maxima.}
+\label{tab:dl_tau32}
+\centering\small\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Model & Workload & 0.20 & 0.25 & 0.30 & 0.35 & 0.40 & 0.45 & 0.50 & 0.55 & 0.60 \\
+\midrule
+9B & SPEED 8K & $-3.385$ & $-2.002$ & $-1.177$ & $-0.230$ & 0.000 & \textbf{+0.020} & $-0.012$ & $-0.469$ & $-0.617$ \\
+ & SPEED 32K & $-3.992$ & $-2.029$ & $-0.908$ & $-0.065$ & 0.000 & \textbf{+0.207} & $-0.112$ & $-0.444$ & $-0.979$ \\
+ & All four & $-4.991$ & $-3.341$ & $-1.791$ & $-0.694$ & 0.000 & \textbf{+0.633} & $-0.221$ & $-0.342$ & $-1.245$ \\
+\midrule
+4B & SPEED 8K & $-3.502$ & $-2.171$ & $-1.240$ & $-0.544$ & 0.000 & \textbf{+0.408} & +0.350 & +0.274 & $-0.407$ \\
+ & SPEED 32K & $-3.766$ & $-2.446$ & $-1.312$ & $-0.311$ & \textbf{0.000} & $-1.007$ & $-0.478$ & $-0.812$ & $-0.715$ \\
+ & All four & $-4.962$ & $-3.346$ & $-1.647$ & $-0.850$ & 0.000 & +0.186 & \textbf{+0.239} & $-0.400$ & $-0.976$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Fine-grained screening on RTX 4090.}
+On 56 development examples per model, we evaluated three groups of eight alternatives, each with its own 0.40 reference on the same GPU. We ranked by the geometric mean of decoding ratios, weighting both models and all four benchmarks equally.
+
+\begin{table}[!ht]
+\caption{\textbf{All 25 screening values.} Aggregate decoding gains (\%) over 0.40 in each group. Bold marks the three selected alternatives.}
+\label{tab:dl_screen}
+\centering\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrrrr@{}}
+\toprule
+$\tau$ & Change & $\tau$ & Change & $\tau$ & Change & $\tau$ & Change & $\tau$ & Change \\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+0.20 & $-5.330$ & \textbf{0.37} & \textbf{+0.545} & 0.42 & +0.415 & \textbf{0.47} & \textbf{+0.490} & 0.52 & $-0.553$ \\
+0.25 & $-4.845$ & 0.38 & $-0.583$ & 0.43 & +0.115 & 0.48 & $-0.464$ & 0.53 & $-0.814$ \\
+0.30 & $-0.537$ & 0.39 & $-0.527$ & 0.44 & $-1.218$ & 0.49 & $-1.181$ & 0.54 & +0.375 \\
+0.35 & $-1.583$ & 0.40 & 0.000 & 0.45 & +0.450 & 0.50 & $-0.411$ & 0.55 & $-0.743$ \\
+0.36 & $-1.472$ & 0.41 & $-0.394$ & 0.46 & $-0.927$ & 0.51 & $-0.090$ & \textbf{0.60} & \textbf{+0.680} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Retest and uncertainty.}
+We retimed the three leaders and 0.40 together on the original 56 and 56 additional development examples. We recompute throughput from totals for each subset and the full sample. The 50,000 paired bootstrap draws share input weights across models and penalties. Simultaneous intervals use the 95th percentile of the range of centered bootstrap log ratios across the four penalties. They cover the retest comparisons. Reuse of screening inputs makes the results exploratory.
+
+\begin{table}[!ht]
+\caption{\textbf{Retest on 112 development examples.} Decoding gains over 0.40 (\%) and simultaneous intervals for all 112. End-to-end gains include prefill.}
+\label{tab:dl_retest}
+\centering\small\setlength{\tabcolsep}{1pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrcr@{}}
+\toprule
+$\tau$ & 9B & 4B & Original 56 & Added 56 & All 112 & Simultaneous 95\% CI & End-to-end \\
+\midrule
+0.37 & $-0.104$ & $-1.012$ & $-0.698$ & $-0.913$ & $-0.559$ & [$-2.84$, +1.78] & $-0.668$ \\
+0.40 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & --- & 0.000 \\
+0.47 & +0.494 & +0.126 & +1.492 & $-1.537$ & +0.310 & [$-1.99$, +2.67] & +0.387 \\
+0.60 & $-0.969$ & $-0.933$ & $-0.737$ & $-1.788$ & $-0.951$ & [$-3.22$, +1.37] & $-0.713$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\section{Auxiliary Fixed-Target Forecasts}
+\label{app:auxiliary}
+
+\paragraph{Scope of this diagnostic.}
+For this offline analysis only, we use the original multi-output heads to hold the target fixed at five tokens while varying the number observed. These auxiliary outputs are absent from the 104-parameter inference path, which uses only the $m+2$ forecast. The following tables describe the auxiliary heads and do not enter any timing result.
+
 \paragraph{Predicting the same event at four depths.}
-We use the same 32 SPEED-Bench development prompts on both models. Of 22,888 rounds with forced drafts of length 15, we exclude 237 with at most 16 output tokens remaining. The resulting 22,651 rounds include 7,435 in which all five initial tokens are accepted. For each round we pass only the first $m$ confidence values to the frozen depth-$m$ head and read the fifth probability after the cumulative minimum. This fixes both the sample and the outcome $Y=\mathbf{1}[L_{15}\ge5]$. As $m$ grows, the head changes and the remaining forecast horizon shrinks. The comparison in Table~\ref{tab:dl_confidence} holds $m$ fixed to isolate the contribution of the earlier confidence signal.
+We use the same 32 SPEED-Bench development prompts on both models. Of 22,888 rounds with forced drafts of length 15, we exclude 237 with at most 16 output tokens remaining. The resulting 22,651 rounds include 7,435 in which all five initial tokens are accepted. For Table~\ref{tab:dl_five}, we pass only the first $m$ confidence values to the frozen depth-$m$ head and read the fifth probability after the cumulative minimum. This fixes both the sample and the outcome $Y=\mathbf{1}[L_{15}\ge5]$. As $m$ grows, the head changes and the remaining forecast horizon shrinks. The comparison in Table~\ref{tab:dl_confidence} holds $m$ fixed to isolate the contribution of the earlier confidence signal.
+
+\input{sections/table_dap_dynamic}
 
 \begin{table}[!ht]
 \caption{\textbf{Changes from one to four observed tokens.} Positive values indicate improvement. We report pointwise 95\% intervals from 10,000 paired bootstrap draws of whole requests stratified by GPU and entropy (seed 446). Changes use unrounded scores. The last two columns count requests with improved metrics out of 16.}
@@ -24,7 +97,7 @@ Model & Input & Rounds & Hits & AUROC gain [95\% CI] & Brier reduction [95\% CI]
 Across the 64 model--request pairs, AUROC improves in 61 and falls in three, while Brier score improves in all 64. The eight endpoint intervals in Table~\ref{tab:dl_five_ci} exclude zero. Some intervals for intermediate steps include zero.
 
 \paragraph{Rounds reaching the fourth assessment.}
-To examine the rounds that OLS would reassess after the fourth token, we require $\hat p_{1,3}$, $\hat p_{2,4}$ and $\hat p_{3,5}$ to exceed 0.40. On these 8,172 rounds, observing the fourth token raises AUROC for $L_{15}\ge5$ by 0.055--0.103 (Table~\ref{tab:dl_five_cond}). The fourth assessment itself uses $\hat p_{4,6}$ to decide whether to reassess after token five. Table~\ref{tab:dl_ablation} measures the throughput impact of OLS. The selected rounds have a higher five-token acceptance rate than the full set (79.22\% vs.\ 32.82\%). We compare observation depths within each population.
+To identify rounds reaching the fourth assessment, we require $\hat p_{1,3}$, $\hat p_{2,4}$ and $\hat p_{3,5}$ to exceed 0.40. On these 8,172 rounds, observing the fourth token raises AUROC for $L_{15}\ge5$ by 0.055--0.103 (Table~\ref{tab:dl_five_cond}). The fourth online assessment uses $\hat p_{4,6}$ to decide whether to reassess after token five. Table~\ref{tab:dl_ablation} measures the throughput impact of OLS. The selected rounds have a higher five-token acceptance rate than the full set (79.22\% vs.\ 32.82\%). We compare observation depths within each population.
 
 \begin{table}[!ht]
 \caption{\textbf{Five-token acceptance in rounds reaching the fourth assessment.} Within each metric the columns give the number of observed draft tokens. The final column shows the AUROC change from $m=3$ to $m=4$ and its pointwise 95\% interval.}
@@ -40,25 +113,6 @@ Setting & Rounds & 1 & 2 & 3 & 4 & 1 & 2 & 3 & 4 & AUROC gain [95\% CI] \\
 9B 32K & 1,755 & 0.743 & 0.759 & 0.785 & \textbf{0.840} & 0.230 & 0.193 & 0.172 & \textbf{0.139} & 0.055 [0.028, 0.086] \\
 4B 8K & 1,701 & 0.774 & 0.800 & 0.803 & \textbf{0.889} & 0.220 & 0.172 & 0.148 & \textbf{0.111} & 0.086 [0.061, 0.124] \\
 4B 32K & 3,019 & 0.656 & 0.718 & 0.729 & \textbf{0.832} & 0.224 & 0.186 & 0.163 & \textbf{0.131} & 0.103 [0.047, 0.146] \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-\paragraph{Choosing a common penalty.}
-We vary $\tau$ from 0.20 to 0.60 in steps of 0.05. With equal weight across models, aggregate throughput at 0.45 exceeds that at 0.40 by 0.362\%. The two models have different aggregate optima, while both achieve their highest measured 32K throughput at 0.40.
-
-\begin{table}[!ht]
-\caption{\textbf{SPEED-Bench decoding throughput.} Percentage change relative to $\tau=0.40$ for each model and context length. Bold marks the largest measured value in each row.}
-\label{tab:dl_tau32}
-\centering\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.10}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
-\toprule
-Setting & 0.20 & 0.25 & 0.30 & 0.35 & 0.40 & 0.45 & 0.50 & 0.55 & 0.60 \\
-\midrule
-9B 8K & $-$2.757 & $-$1.390 & $-$0.912 & $-$0.521 & 0.000 & \textbf{+0.420} & +0.188 & +0.152 & $-$0.208 \\
-9B 32K & $-$4.369 & $-$2.898 & $-$1.501 & $-$0.527 & \textbf{0.000} & $-$0.221 & $-$0.806 & $-$1.107 & $-$1.792 \\
-4B 8K & $-$3.638 & $-$2.400 & $-$1.688 & $-$0.503 & 0.000 & +0.233 & \textbf{+0.463} & +0.397 & $-$0.219 \\
-4B 32K & $-$4.050 & $-$2.862 & $-$1.525 & $-$0.281 & \textbf{0.000} & $-$0.805 & $-$0.124 & $-$0.602 & $-$0.925 \\
 \bottomrule
 \end{tabular*}
 \end{table}
