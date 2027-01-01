@@ -6,7 +6,7 @@
 An initial comparison on 32 SPEED-Bench development prompts motivated using a shared penalty of 0.40 across context lengths. We fixed it before the main evaluation. All sweeps below use the 104-parameter predictor and vary only the penalty within each comparison.
 
 \paragraph{Nine-point sweep on RTX 4090 D.}
-Each workload contributes eight examples, reusing short-context evaluation inputs and SPEED-Bench development prompts. With the weighting in Appendix~\ref{app:measure}, the default falls 0.63\% below the measured peak on 9B ($\tau=0.45$) and 0.24\% below it on 4B ($\tau=0.50$).
+Each workload contributes eight examples, reusing short-context evaluation inputs and SPEED-Bench development prompts. With the four-benchmark weights of Table~\ref{tab:dl_ablation} (Appendix~\ref{app:measure}), the default falls 0.63\% below the measured peak on 9B ($\tau=0.45$) and 0.24\% below it on 4B ($\tau=0.50$).
 
 \begin{table}[!ht]
 \caption{\textbf{Nine-point sensitivity of decoding throughput (\%).} Changes from $\tau=0.40$ by length and across all four benchmarks. Bold marks row maxima.}

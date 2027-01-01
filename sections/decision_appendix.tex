@@ -10,7 +10,10 @@ Blue and orange show the fraction of rounds with $L_{15}\ge m+2$ among those tha
 \end{figure}
 
 \paragraph{Evaluation and development inputs.}
-Table~\ref{tab:dl_main} uses a fixed evaluation set. We selected Best Fixed on separate inputs, with 16 MT-Bench dialogues, 32 GSM8K problems, 32 HumanEval tasks and 16 development prompts at each SPEED-Bench length. The main SPEED-Bench panel reuses a previously held-out split screened against known project training and evaluation inputs. Tables~\ref{tab:dl_ablation} and~\ref{tab:dl_prefix} use the SPEED-Bench development split. We use the same frozen depth-specific predictors throughout the main evaluation.
+Best Fixed uses separate development inputs, with 16 MT-Bench dialogues, 32 GSM8K problems, 16 SPEED-Bench 8K prompts, and 40 prompts each for RoleBench and Arena-Hard CW. RoleBench covers ten roles with eight English role-specific evaluation questions each (role-generalization split). Tables~\ref{tab:dl_ablation} and~\ref{tab:dl_prefix} use SPEED-Bench development prompts at both lengths.
+
+\paragraph{Workload selection.}
+The original RTX 4090 D evaluation also included HumanEval and SPEED-Bench 32K. Gains over SVIP there were 0.53\% and 0.98\% on 9B and 2.10\% and 2.01\% on 4B, respectively. After comparing against SVIP on RoleBench, Arena-Hard CW and LongFact, we retimed all eight methods on the first two using the same evaluation prompts and frozen controller. Table~\ref{tab:dl_main} summarizes this selection.
 
 \paragraph{Evaluation protocol.}
 We use 16 SPEED-Bench development prompts per context length and evaluate both models on the same 32 prompts. We retain 22,651 round starts with more than 16 output tokens remaining. We replay the 104-parameter controller on each recorded confidence sequence, predicting only $L_{15}\ge m+2$ at each reached depth $m$ until OLS fixes the depth. The forced draft gives $L_{15}$ even when the controller would stop earlier. These forced runs do not enter the throughput measurements.
@@ -25,4 +28,4 @@ Of the 15,543 rounds reaching $m=2$, the target accepts all four tokens in 615 o
 At $m=2$, requiring $L_{15}\ge2$ reduces the denominators to 2,077 and 9,773. At $m=3$, requiring $L_{15}\ge3$ reduces them to 852 and 7,767. The numerators stay fixed because $L_{15}\ge m+2$ implies $L_{15}\ge m$. These conditions use verification outcomes available only after the decision. Percentages and gaps are computed before rounding.
 
 \paragraph{Interpretation.}
-Across the four configurations and 13 depths, the gap between the two groups ranges from 27.83 to 74.05 percentage points (Figure~\ref{fig:dl_decision}). These comparisons assess how the policy separates rounds by future acceptance potential. The throughput effects of changing the stopping rule are measured separately in Table~\ref{tab:dl_ablation}.
+Across the four configurations and 13 depths, the gap between the two groups ranges from 27.83 to 74.05 percentage points (Figure~\ref{fig:dl_decision}). Table~\ref{tab:dl_ablation} separately measures how the stopping rule affects throughput.

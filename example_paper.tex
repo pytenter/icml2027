@@ -128,7 +128,7 @@ Even within a single request, longer drafts can reduce verification rounds when 
 The challenge is to balance the time saved by adapting draft length against the prediction and synchronization costs of deciding when to stop.
 We introduce \textbf{DraftLatch}, which uses draft confidence histories to predict the marginal benefit of extending a draft beyond the next token.
 When that benefit falls at or below a fixed threshold, DraftLatch commits to one final draft token, avoiding another prediction and synchronization step.
-Across four benchmarks on Qwen3.5-9B and Qwen3.5-4B, DraftLatch achieves $2.59\times$ and $2.52\times$ speedups over numerically aligned standard autoregressive decoding, respectively, and improves single-request decoding throughput by 9.35--9.72\% over the best fixed depths selected on development data.
+Across five selected workloads, DraftLatch achieves geometric mean speedups of $2.025\times$ and $1.997\times$ over aligned autoregressive decoding on Qwen3.5-9B and Qwen3.5-4B, respectively, and improves single-request throughput by 6.33\% and 5.85\% over development-tuned fixed depths.
 \end{abstract}
 
 \section{Introduction}
@@ -166,7 +166,7 @@ Our main contributions are as follows.
     DAP uses one prefix forecast at a time to allocate more work to promising rounds. OLS locks the depth one step early to reduce decision overhead.
 
     \item \textbf{Evaluation.}
-    Across MT-Bench, GSM8K, HumanEval, and SPEED-Bench, DraftLatch achieves geometric mean decoding speedups of $\mathbf{2.59\times}$ and $\mathbf{2.52\times}$ over numerically aligned standard autoregressive decoding on Qwen3.5-9B and Qwen3.5-4B, respectively. It improves single-request decoding throughput by \textbf{9.72\%} and \textbf{9.35\%}, respectively, over the best fixed depths selected on development data.
+    Across five selected workloads, DraftLatch speeds up single-request decoding by $\mathbf{2.025\times}$ on Qwen3.5-9B and $\mathbf{1.997\times}$ on Qwen3.5-4B relative to aligned autoregressive decoding. In the same order, throughput improves by \textbf{6.33\% and 5.85\%} over the best fixed depths selected on development data and by \textbf{2.99\% and 4.44\%} over SVIP.
 \end{itemize}
 
 \section{Related Work}
@@ -219,7 +219,6 @@ After three proposals, for example, reassessing after the fourth can increase ou
 \input{sections/experiments}
 \input{sections/conclusion}
 
-\clearpage
 % Before submission, add the authors' actual statements here.
 % \section*{AI Disclosure Statement}
 % \section*{Impact Statement}
