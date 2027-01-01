@@ -6,7 +6,7 @@
 An initial comparison on 32 SPEED-Bench development prompts motivated using a shared penalty of 0.40 across context lengths. We fixed it before the main evaluation. All sweeps below use the 104-parameter predictor and vary only the penalty within each comparison.
 
 \paragraph{Nine-point sweep on RTX 4090 D.}
-Each workload contributes eight examples, reusing short-context evaluation inputs and SPEED-Bench development prompts. With the four-benchmark weights of Table~\ref{tab:dl_ablation} (Appendix~\ref{app:measure}), the default falls 0.63\% below the measured peak on 9B ($\tau=0.45$) and 0.24\% below it on 4B ($\tau=0.50$).
+The penalty sweeps use four benchmarks. MT-Bench, GSM8K and HumanEval each receive weight $1/4$, and SPEED-Bench 8K and 32K each receive $1/8$. The nine-point sweep uses eight examples per workload, drawn from the short-context evaluation sets and the SPEED-Bench development sets. The default falls 0.63\% below the measured peak on 9B ($\tau=0.45$) and 0.24\% below it on 4B ($\tau=0.50$).
 
 \begin{table}[!ht]
 \caption{\textbf{Nine-point sensitivity of decoding throughput (\%).} Changes from $\tau=0.40$ by length and across all four benchmarks. Bold marks row maxima.}
@@ -48,7 +48,10 @@ $\tau$ & Change & $\tau$ & Change & $\tau$ & Change & $\tau$ & Change & $\tau$ &
 \end{table}
 
 \paragraph{Retest and uncertainty.}
-We retimed the three leaders and 0.40 together on the original 56 and 56 additional development examples. We recompute throughput from totals for each subset and the full sample. The 50,000 paired bootstrap draws share input weights across models and penalties. Simultaneous intervals use the 95th percentile of the range of centered bootstrap log ratios across the four penalties. They cover the retest comparisons. Reuse of screening inputs makes the results exploratory.
+We retimed the three leaders and 0.40 together on the original 56 and 56 additional development examples. We recompute throughput from totals for each subset and the full sample. The 50,000 paired bootstrap draws share input weights across models and penalties. Simultaneous intervals use the 95th percentile of the range of centered bootstrap log ratios across the four penalties. The retest reuses screening inputs, so we treat these comparisons as exploratory.
+
+\paragraph{Shared GPU use.}
+In this separate RTX 4090 study, sampling roughly every ten seconds detected other GPU processes during 403 of 1,728 speculative screening requests and 153 of 512 retest requests on 4B. We retained these timings. The intervals do not capture variation from GPU contention, which may affect the ranking of penalties.
 
 \begin{table}[!ht]
 \caption{\textbf{Retest on 112 development examples.} Decoding gains over 0.40 (\%) and simultaneous intervals for all 112. End-to-end gains include prefill.}

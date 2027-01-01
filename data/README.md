@@ -31,9 +31,59 @@ were selected after reviewing earlier results against SVIP. The bootstrap
 intervals quantify variation across sampled inputs, excluding uncertainty
 from this selection and from repeated timing.
 
-The ablation and nine-point penalty sweep retain their original four benchmarks.
-MT-Bench, GSM8K, and HumanEval each receive one quarter of the weight.
-SPEED-Bench 8K and 32K share the remaining quarter.
+## Reproducing Table 2
+
+Use the GDN-KDA_quantization experiment archive at revision
+`9b9fc517e8c4fc01995e1458c97028cf7d78ae8b`. From its repository root, run
+
+```sh
+cd results/draftlatch_table2_4090_20270101_171938/received/DL1536_Results
+python3 -B verify.py
+```
+
+The CPU verifier checks the file digests, the assignment of methods to
+inputs, and the six aggregate and 30 workload-specific contrasts. It
+regenerates the 50,000 paired bootstrap draws and the sensitivity analyses.
+The manuscript rounds the full-precision percentages in `table2.csv` to two
+decimal places. Decoding excludes the first token and its latency. E2E
+includes prefill. The intervals in Table 2 apply to decoding throughput.
+
+The 3,584 requests cover Aligned AR, Static-5, Stepwise and DraftLatch.
+Static-5 retains four predictor calls and readbacks per round. Best Fixed
+in Tables 1 and 3 is a separate development-selected baseline. Stepwise
+predicts acceptance through position `m + 1` and can stop at depth one.
+DraftLatch predicts through `m + 2` and can lock the depth at `m + 1`.
+The DL/Step contrast includes both the forecast and the stopping rule.
+Table 6 separately measures the final decision cost at fixed depths.
+
+| Input file | Evaluation workloads | Hardware | Requests |
+| --- | --- | --- | ---: |
+| `reuse.csv` | MT-Bench and GSM8K | RTX 4090 D | 2,048 |
+| `timings.csv` | SPEED-Bench 8K, RoleBench and Arena-Hard CW | RTX 4090 | 1,536 |
+
+The five workloads have equal weight. Form ratios within each run and
+GPU, average log ratios across GPUs for each workload, then average over
+workloads. Resample paired inputs within GPU, workload and stratum, keeping
+both MT-Bench turns together. Intervals are pointwise and cover input
+sampling only. The 555 records from the interrupted attempt are excluded.
+All 1,152 new speculative outputs passed the same-run AR check on the server.
+The archive contains the resulting checks and timings without token sequences.
+
+The same 32 SPEED-Bench evaluation prompts per model were timed separately
+for Table 2. Comparing DraftLatch between Tables 1 and 2, 50 of 64 output
+lengths differ. The remaining 14 pairs differ in drafting counts. The
+cause is unresolved. See `cross_run.csv` for changed fields,
+`by_workload.csv` for the task breakdown and `sensitivity.csv` for
+`without_8K`, other omissions and the RoleBench cluster check.
+
+## Penalty sweeps
+
+Figure 4 and Tables 7–9 retain the original four-benchmark weighting.
+MT-Bench, GSM8K and HumanEval each receive one quarter of the weight.
+SPEED-Bench 8K and 32K share the remaining quarter. In the separate
+RTX 4090 sweep, telemetry detected GPU sharing during 403 of 1,728
+speculative screening requests and 153 of 512 retest requests on 4B.
+Those timings remain in Tables 8 and 9.
 
 ## Reproducing the figures
 
@@ -56,7 +106,7 @@ latexmk -pdf example_paper.tex
 | Figure 4, Table 7 | [Nine-point sweep](../figures/fig4/aggregate.csv). Figure 4 uses the four-benchmark decoding ratios on RTX 4090 D. The two-stage RTX 4090 sweep appears separately in [Tables 8 and 9](../sections/fixed_appendix.tex). |
 | Figure 5, Table 4 | [Replay counts](../figures/appendix/p1_actions.csv). The archived `reassess` field marks the Continue branch. At depth 13, that branch selects 15 without another prediction. |
 
-The ablation and matched-cost measurements come from the experiment archive
+The reused ablation runs and matched-cost measurements come from
 `draftlatch_single104_20261229_2330`. The additional penalty screen and
 retest come from `draftlatch_local_tau_20261231_133441`. The main comparisons
 and ablations are in [Experiments](../sections/experiments.tex). The
