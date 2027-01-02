@@ -3,7 +3,10 @@
 \label{app:measure}
 
 \paragraph{Main comparisons.}
-Tables~\ref{tab:dl_main} and~\ref{tab:dl_breakdown} use 7,168 RTX 4090 D and 2,560 RTX 4090 runs. SPEED-Bench uses high-entropy \texttt{open\_books} prompts. OWO uses costs from the last eight rounds. BanditSpec-15 tries depths 1--15 in order per request.
+Tables~\ref{tab:dl_main} and~\ref{tab:dl_breakdown} use 7,168 RTX 4090 D and 2,560 RTX 4090 runs. SPEED-Bench uses high-entropy \texttt{open\_books} prompts. OWO uses costs from the last eight rounds. BanditSpec-15 tries depths 1--15 in order per request. We stratify resampling by MT-Bench category (paired turns), SPEED-Bench length quartile or RoleBench role. Of 14 Bonferroni CIs vs.\ Best Fixed, 12 are positive. Both RoleBench CIs stay negative after clustering two identical prompts.
+
+\paragraph{Greedy decoding (Section~\ref{sec:exp_quality}).}
+On 9B, DraftLatch and Aligned AR both achieve 88.02\% GSM8K accuracy (1,161/1,319) and 83.54\% HumanEval pass@1 (137/164). On 4B, both score 86.13\% (1,136/1,319) and 76.22\% (125/164), respectively.
 
 \paragraph{Ablations.}
 Table~\ref{tab:dl_ablation} pairs runs by input and GPU. We reuse 2,048 RTX 4090 D runs (MT-Bench, GSM8K) and add 1,536 RTX 4090 runs (SPEED-Bench 8K, RoleBench, Arena CW). All 1,152 new speculative outputs match 384 AR references. We omit 555 records from a run halted amid GPU contention. We score truncated and unparseable outputs.
@@ -27,11 +30,8 @@ Relative to Static-5, DraftLatch improves decoding throughput by 14.02\% on 9B (
 \paragraph{OLS by workload.}
 Paired 95\% CIs for DraftLatch vs.\ Stepwise lie above zero on all five 4B tasks and only GSM8K and RoleBench on 9B. At 8K on 9B, round time rises 4.36\% and output 4.18\%, so throughput falls 0.17\% ($[-0.43,0.09]\%$).
 
-\paragraph{Uncertainty.}
-We divide total tokens by total time per GPU and workload. Paired resampling uses MT-Bench categories (turns paired), SPEED-Bench length quartiles or RoleBench roles. Bonferroni intervals vs.\ Best Fixed are positive in 12/14 settings. Both RoleBench CIs stay negative after clustering two identical rendered prompts. CIs cover input sampling only.
-
 \paragraph{Confidence history.}
-We predict $L_{15}\ge m+2$ on the 22,651 forced drafts from Appendix~\ref{app:dl_decision} (Figure~\ref{fig:motivation}e). For each model, we pool both context lengths and split prompts into two folds. We fit each predictor on one fold and score the other, then swap folds. Table~\ref{tab:dl_confidence} reports AUROC and Brier scores separately for each context length using these held-out predictions.
+For each model, we pool both lengths and cross-fit predictions of $L_{15}\ge m+2$ (Figure~\ref{fig:motivation}e) on the 22,651 forced drafts (Appendix~\ref{app:dl_decision}), splitting prompts into two folds. Table~\ref{tab:dl_confidence} reports AUROC and Brier scores by length.
 
 \begin{table}[!ht]
 \caption{\textbf{Predicting $L_{15}\ge m+2$.} Latest uses $s_m$ and History uses $s_{1:m}$. We compute the AUROC gain $\Delta$ before rounding.}

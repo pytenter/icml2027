@@ -159,7 +159,7 @@ In offline replay (Figure~\ref{fig:motivation}(d)), DraftLatch delivers 17.96--2
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig4/DraftLatch_Tau.pdf}
-\caption{\textbf{Sensitivity to the drafting penalty.} Decoding throughput relative to $\tau=0.40$ on RTX 4090 D GPUs. Shading shows pointwise 95\% paired bootstrap intervals.}
+\caption{\textbf{Decoding throughput relative to $\tau=0.40$.} Stars mark observed peaks across four benchmarks on RTX 4090 D. Shading shows pointwise 95\% paired bootstrap intervals.}
 \label{fig:dl_tau}
 \end{figure}
 
@@ -204,11 +204,13 @@ Do earlier confidence scores help predict acceptance through position $m+2$? Acr
 \subsection{Robustness and Output Consistency}
 \label{sec:exp_quality}
 
-\paragraph{Robustness to benchmark composition.}
-Even without SPEED-Bench, DraftLatch outperforms Best Fixed by \textbf{4.97\% on 9B and 4.57\% on 4B} across the other five benchmarks.
+\paragraph{Gains beyond SPEED-Bench.}
+Without SPEED-Bench, where gains peak (Table~\ref{tab:dl_main}), DraftLatch still outperforms Best Fixed by \textbf{4.97\% on 9B and 4.57\% on 4B}.
 
-\paragraph{Sensitivity to the drafting penalty.}
-Across nine penalties from 0.20 to 0.60, our shared default $\tau=0.40$ retains \textbf{over 99.3\% of peak throughput} on both models in the four-benchmark sweep (Figure~\ref{fig:dl_tau}). In a retest on 112 development examples, none of the three leading alternatives from a finer sweep shows a statistically conclusive advantage over the default (Appendix~\ref{app:fixed}). These results support sharing one penalty across model sizes.
+\paragraph{Sensitivity to $\tau$.}
+Equation~\eqref{eq:fixed_extension} gives an expected net gain of $q_m-\tau$ for token $m+2$. Lowering $\tau$ lets OLS allocate more computation to drafts with lower predicted acceptance. Halving $\tau$ from 0.40 to 0.20 leads to over-drafting in all ten settings. Mean draft depth rises by 16.47--37.61\%, while output per round grows by only 3.98--10.78\%. Aggregate throughput falls by 4.99\% on 9B and 4.96\% on 4B.
+
+At all five tested values from 0.35 to 0.55, throughput stays \textbf{within 1\%} of the default on both models (Figure~\ref{fig:dl_tau}). The shared default $\tau=0.40$ retains \textbf{99.37\% and 99.76\%} of the measured peaks on 9B and 4B, respectively (Appendix~\ref{app:fixed}).
 
 \paragraph{Greedy output agreement.}
-With a separate 2,048-token limit, DraftLatch matches Aligned AR \textbf{token for token}, including termination, on \textbf{all 2,966 model--input pairs} from GSM8K and HumanEval. Both achieve 88.02\% GSM8K accuracy and 83.54\% HumanEval pass@1 on 9B, and 86.13\% and 76.22\% on 4B.
+DraftLatch retains the target's greedy verification rule. With a 2,048-token limit, it matches Aligned AR token for token, including termination, on \textbf{all 2,966 model--input pairs} from GSM8K and HumanEval.
