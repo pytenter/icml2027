@@ -21,16 +21,13 @@ We split MT-Bench, GSM8K, HumanEval and SPEED-Bench inputs across two RTX 4090 D
 Tables~\ref{tab:dl_main} and~\ref{tab:dl_ablation} use the same 32 evaluation prompts at 8K on different GPUs. Both Aligned AR and DraftLatch change output length across runs on 26 prompts for 9B and 24 for 4B. Draft counts change on the remaining 14 model--prompt pairs. The cause is unresolved. We compare methods only within runs. Excluding 8K from Table~\ref{tab:dl_ablation}, DraftLatch gains $0.61\%$ (95\% CI $[0.42,0.80]\%$) over Stepwise on 9B and $2.07\%$ ($[1.88,2.26]\%$) on 4B.
 
 \paragraph{Forced-draft protocol.}
-For Table~\ref{tab:dl_prefix}, both models use the same 16 development prompts per length. At 22,651 round starts with more than 16 output tokens remaining, we force 15 proposals to observe $L_{15}$. We replay the 104-parameter controller on the recorded scores until OLS fixes the depth. We exclude forced drafts from throughput measurements.
+For Table~\ref{tab:dl_prefix}, both models use the same 16 development prompts per length. We force 15 proposals at 22,651 round starts with more than 16 output tokens remaining to observe $L_{15}$. We replay the 104-parameter controller on recorded scores until OLS fixes the depth. We exclude forced drafts from online throughput measurements.
 
-\paragraph{Which rounds enter each comparison?}
-At each $m=1,\ldots,13$, we group rounds reaching $m$ by action and measure the fraction with $L_{15}\ge m+2$. Both the event and eligible rounds vary with $m$. A round may contribute at several depths.
+\paragraph{Consistency across decision depths.}
+For each model, context length and depth $m=1,\ldots,13$, we group rounds reaching $m$ by action and measure the fraction with $L_{15}\ge m+2$. A round may contribute at several depths. Across two models and two lengths, \textsf{Continue} leads \textsf{Lock} by 27.83--74.05 percentage points in \textbf{52/52} comparisons (Figure~\ref{fig:dl_decision}). In \textbf{51/52}, the \textsf{Continue} rate exceeds 0.40 and the \textsf{Lock} rate is at most 0.40. The exception is 9B at 8K and $m=13$, with rates of 82.44\% (704/854) and 50.49\% (52/103), respectively.
 
 \paragraph{Counts behind Table~\ref{tab:dl_prefix}.}
 Of the 15,543 rounds reaching $m=2$, the target accepts all four tokens in 615 of 5,232 rounds that lock and 7,647 of 10,311 that continue. The latter group has higher acceptance in 63 of 64 model--request pairs. At $m=3$, five-token acceptance occurs in 355 of 2,139 rounds that lock and 6,474 of 8,172 that continue.
 
 \paragraph{Conditioning on acceptance of the observed prefix.}
 Conditioning on $L_{15}\ge m$ reduces the lock and continue counts to 2,077 and 9,773 at $m=2$ and to 852 and 7,767 at $m=3$. The numerators stay fixed since $L_{15}\ge m+2$ implies $L_{15}\ge m$. We condition only after verification and compute gaps before rounding.
-
-\paragraph{Interpretation.}
-The acceptance gap spans 27.83--74.05 percentage points (Figure~\ref{fig:dl_decision}). Table~\ref{tab:dl_ablation} measures online throughput separately.

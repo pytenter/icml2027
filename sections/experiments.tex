@@ -104,30 +104,35 @@ Model & Depth & Output & Time & Calls $\downarrow$ & Tok/s $\uparrow$ & 95\% CI 
 \end{table}
 
 \begin{table}[!t]
-\caption{\textbf{Changes from Best Fixed (\%).} Depth, output tokens and elapsed time are per round. Throughput increases when output grows faster than round time.}
+\caption{\textbf{Decomposing the throughput gains of adaptive drafting.} Changes from Best Fixed (\%). Depth, output and time are per round. Bold marks examples in Section~\ref{sec:exp_analysis}.}
 \label{tab:dl_breakdown}
 \centering
 \fontsize{8}{10}\selectfont
 \setlength{\tabcolsep}{1pt}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}
 \toprule
-Model & Workload & Depth & Output & Time & Tok/s \\
+Workload & Model & Depth & Output & Time & Tok/s \\
 \midrule
-\textbf{9B} & MT-Bench & +28.01 & +15.64 & +8.97 & $\mathbf{+6.12}$ \\
- & GSM8K & +25.11 & +17.34 & +10.84 & $\mathbf{+5.86}$ \\
- & HumanEval & $-$0.34 & +8.24 & $-$2.02 & $\mathbf{+10.47}$ \\
- & SPEED 8K & $-$24.65 & +6.25 & $-$9.80 & $\mathbf{+17.80}$ \\
- & SPEED 32K & +17.64 & +23.19 & +6.40 & $\mathbf{+15.79}$ \\
- & RoleBench & +31.37 & +6.90 & +7.54 & $\mathbf{-0.59}$ \\
- & Arena CW & +46.40 & +14.58 & +10.92 & $\mathbf{+3.30}$ \\
-\midrule
-\textbf{4B} & MT-Bench & +24.25 & +14.92 & +8.47 & $\mathbf{+5.95}$ \\
- & GSM8K & +16.26 & +13.76 & +7.92 & $\mathbf{+5.41}$ \\
- & HumanEval & +11.32 & +15.91 & +5.83 & $\mathbf{+9.53}$ \\
- & SPEED 8K & +13.78 & +23.56 & +6.17 & $\mathbf{+16.37}$ \\
- & SPEED 32K & +24.66 & +28.62 & +9.58 & $\mathbf{+17.38}$ \\
- & RoleBench & +26.61 & +5.93 & +7.18 & $\mathbf{-1.17}$ \\
- & Arena CW & +45.37 & +15.60 & +11.75 & $\mathbf{+3.45}$ \\
+MT-Bench & 9B & +28.01 & +15.64 & +8.97 & +6.12 \\
+ & 4B & +24.25 & +14.92 & +8.47 & +5.95 \\
+\addlinespace[1.5pt]
+GSM8K & 9B & +25.11 & +17.34 & +10.84 & +5.86 \\
+ & 4B & +16.26 & +13.76 & +7.92 & +5.41 \\
+\addlinespace[1.5pt]
+HumanEval & 9B & $\mathbf{-0.34}$ & $\mathbf{+8.24}$ & $-$2.02 & $\mathbf{+10.47}$ \\
+ & 4B & +11.32 & +15.91 & +5.83 & +9.53 \\
+\addlinespace[1.5pt]
+SPEED 8K & 9B & $\mathbf{-24.65}$ & +6.25 & $\mathbf{-9.80}$ & $\mathbf{+17.80}$ \\
+ & 4B & $\mathbf{+13.78}$ & $\mathbf{+23.56}$ & +6.17 & $\mathbf{+16.37}$ \\
+\addlinespace[1.5pt]
+SPEED 32K & 9B & +17.64 & +23.19 & +6.40 & +15.79 \\
+ & 4B & +24.66 & +28.62 & +9.58 & +17.38 \\
+\addlinespace[1.5pt]
+RoleBench & 9B & +31.37 & +6.90 & +7.54 & $-$0.59 \\
+ & 4B & +26.61 & +5.93 & +7.18 & $-$1.17 \\
+\addlinespace[1.5pt]
+Arena CW & 9B & +46.40 & +14.58 & +10.92 & +3.30 \\
+ & 4B & +45.37 & +15.60 & +11.75 & +3.45 \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -146,13 +151,23 @@ At matched depths, omitting the final prediction and readback saves \textbf{\mbo
 \subsection{When Does Adaptation Pay Off?}
 \label{sec:exp_analysis}
 
-\paragraph{Shorter and longer drafts can both help.}
-Throughput rises when the relative change in output per round exceeds that in round time. Table~\ref{tab:dl_breakdown} illustrates two paths to higher throughput on SPEED-Bench 8K. On 9B, DraftLatch cuts draft length by 24.65\% yet delivers 6.25\% more tokens in 9.80\% less time per round, raising throughput by \textbf{17.80\%}. On 4B, it lengthens drafts by 13.78\%. Output grows by 23.56\% at a time cost of 6.17\%, raising throughput by \textbf{16.37\%}. These adjustments address both over-drafting and premature stopping in Figure~\ref{fig:draftlatch}.
+\paragraph{Allocation matters beyond average depth.}
+On 9B, DraftLatch reduces mean draft depth on HumanEval by only \textbf{0.34\%} yet raises output per round by \textbf{8.24\%} and throughput by \textbf{10.47\%} (Table~\ref{tab:dl_breakdown}).
 
-Output per round rises in \textbf{all 14 settings}. On RoleBench, the gains (6.90\% on 9B and 5.93\% on 4B) fall short of the increases in round time (7.54\% and 7.18\%). On creative writing, output grows faster (14.58\% and 15.60\%) than round time (10.92\% and 11.75\%).
+Figure~\ref{fig:motivation}(d) isolates the effect of allocation offline. With the same drafting budget, DraftLatch delivers 17.96--27.85\% more tokens per round than \emph{Shuffled}, which randomly reassigns depths within each request. Targeting promising rounds can thus improve output even at comparable mean depths.
 
-\paragraph{Which rounds merit another decision?}
-Can DraftLatch identify promising extensions before drafting them? We force drafts to length 15 in 22,651 SPEED-Bench rounds and replay OLS on the recorded confidence scores (Appendix~\ref{app:dl_decision}). This reveals whether the target would accept tokens beyond the stopping point.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4/DraftLatch_Tau.pdf}
+\caption{\textbf{Sensitivity to the drafting penalty.} Decoding throughput relative to $\tau=0.40$ on RTX 4090 D GPUs. Shading shows pointwise 95\% paired bootstrap intervals.}
+\label{fig:dl_tau}
+\end{figure}
+
+\paragraph{Two paths to higher throughput.}
+On SPEED-Bench 8K, DraftLatch shortens 9B drafts by \textbf{24.65\%}, delivering 6.25\% more tokens in 9.80\% less time per round. On 4B, it lengthens drafts by \textbf{13.78\%}. Output grows by 23.56\% while round time rises by only 6.17\%. These adjustments counter over-drafting and premature stopping (Figure~\ref{fig:draftlatch}), raising throughput by \textbf{17.80\% and 16.37\%}, respectively. Output per round rises in all 14 settings, outpacing the relative change in round time in 12.
+
+\paragraph{Identifying promising extensions.}
+Can DAP anticipate which rounds merit deeper drafts? We replay OLS on scores from 22,651 SPEED-Bench rounds forced to depth 15 (Appendix~\ref{app:dl_decision}). In \textbf{all 52} combinations of model, context length and depth $m$, acceptance through $m+2$ is 27.83--74.05 percentage points higher for \textsf{Continue} than for \textsf{Lock}. In \textbf{51 of 52}, the two rates straddle $\tau=0.40$.
 
 \begin{table}[!ht]
 \caption{\textbf{Realized prefix acceptance by OLS action (\%).} The last two columns condition on acceptance of all observed proposals.}
@@ -174,17 +189,10 @@ $m$ & $m+2$ & Lock & Continue & Lock & Continue \\
 \end{tabular*}
 \end{table}
 
-At $m=2$, the target accepts all four proposals in \textbf{74.16\%} of \textsf{Continue} rounds and \textbf{11.75\%} of \textsf{Lock} rounds (Table~\ref{tab:dl_prefix}). Even when both observed tokens pass, acceptance rates of 78.25\% and 29.61\% leave a gap of \textbf{48.64 percentage points}. OLS thus distinguishes extension potential even among fully accepted prefixes.
+At $m=2$, even when both observed tokens are accepted, four-token acceptance reaches \textbf{78.25\%} for \textsf{Continue} and \textbf{29.61\%} for \textsf{Lock} (Table~\ref{tab:dl_prefix}). This \textbf{48.64 percentage-point gap} shows that DAP-guided decisions distinguish extension potential among fully accepted prefixes.
 
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig4/DraftLatch_Tau.pdf}
-\caption{\textbf{Sensitivity to the drafting penalty.} Decoding throughput relative to $\tau=0.40$ on RTX 4090 D GPUs. Shading shows pointwise 95\% paired bootstrap intervals.}
-\label{fig:dl_tau}
-\end{figure}
-
-\paragraph{What does confidence history contribute?}
-At $m=2$, adding the first confidence score to the second improves cross-fitted AUROC by 0.028--0.032 and reduces the Brier score by 0.021--0.025 (Table~\ref{tab:dl_confidence}). Online, using history at all depths changes throughput by $-0.68\%$ to $+1.06\%$. Better forecasts alone do not guarantee faster decoding. This gap motivates coupling DAP with an efficient stopping rule.
+\paragraph{The value of confidence history.}
+At $m=2$, adding the first score to the second improves cross-fitted AUROC by 0.028--0.032 and lowers the Brier score by 0.021--0.025 in all four settings (Table~\ref{tab:dl_confidence}). Online, using history at all depths changes throughput by $-0.68\%$ to $+1.06\%$. Translating better forecasts into faster decoding also depends on decision costs (Tables~\ref{tab:dl_ablation} and~\ref{tab:dl_cost}).
 
 \subsection{Robustness and Output Consistency}
 \label{sec:exp_quality}
