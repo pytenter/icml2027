@@ -166,33 +166,35 @@ Figure~\ref{fig:motivation}(d) isolates the effect of allocation offline. With t
 \paragraph{Two paths to higher throughput.}
 On SPEED-Bench 8K, DraftLatch shortens 9B drafts by \textbf{24.65\%}, delivering 6.25\% more tokens in 9.80\% less time per round. On 4B, it lengthens drafts by \textbf{13.78\%}. Output grows by 23.56\% while round time rises by only 6.17\%. These adjustments counter over-drafting and premature stopping (Figure~\ref{fig:draftlatch}), raising throughput by \textbf{17.80\% and 16.37\%}, respectively. Output per round rises in all 14 settings, outpacing the relative change in round time in 12.
 
-\paragraph{Identifying promising extensions.}
-Can DAP anticipate which rounds merit deeper drafts? We replay OLS on scores from 22,651 SPEED-Bench rounds forced to depth 15 (Appendix~\ref{app:dl_decision}). In \textbf{all 52} combinations of model, context length and depth $m$, acceptance through $m+2$ is 27.83--74.05 percentage points higher for \textsf{Continue} than for \textsf{Lock}. In \textbf{51 of 52}, the two rates straddle $\tau=0.40$.
+\paragraph{Predicting acceptance beyond the observed prefix.}
+Can DAP anticipate which rounds merit deeper drafts (Table~\ref{tab:dl_breakdown})? OLS always drafts token $m+1$. By Eq.~\eqref{eq:fixed_extension}, a profitable fixed-depth extension exists exactly when the probability $q_m$ of acceptance through $m+2$ exceeds $\tau$.
+
+To observe extensions OLS would skip, we replay its decisions on 22,651 SPEED-Bench rounds forced to depth 15 (Appendix~\ref{app:dl_decision}). Acceptance through $m+2$ is 27.83--74.05 percentage points higher for \textsf{Continue} than for \textsf{Lock} across \textbf{all 52} combinations of model, context length and depth. In \textbf{51 of 52}, only \textsf{Continue} exceeds $\tau=0.40$, consistent with this criterion.
 
 \begin{table}[!ht]
-\caption{\textbf{Realized prefix acceptance by OLS action (\%).} The last two columns condition on acceptance of all observed proposals.}
+\caption{\textbf{Future-prefix acceptance by OLS decision (\%).} Acceptance through $m+2$ is pooled across models and context lengths. $\Delta$ is the conditional gap (\textsf{Continue} $-$ \textsf{Lock}) in percentage points.}
 \label{tab:dl_prefix}
 \centering
 \small
 \setlength{\tabcolsep}{1.5pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ccrrrr@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}crrrrr@{}}
 \toprule
- & & \multicolumn{2}{c}{All reached rounds} & \multicolumn{2}{c}{Given $L_K\ge m$} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-$m$ & $m+2$ & Lock & Continue & Lock & Continue \\
+ & \multicolumn{2}{c}{All reached rounds} & \multicolumn{3}{c}{Given $L_K\ge m$} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+$m$ & Lock & Cont. & Lock & Cont. & $\Delta$ (pp) \\
 \midrule
-1 & 3 & 12.92 & \textbf{62.59} & 27.79 & \textbf{65.51} \\
-2 & 4 & 11.75 & \textbf{74.16} & 29.61 & \textbf{78.25} \\
-3 & 5 & 16.60 & \textbf{79.22} & 41.67 & \textbf{83.35} \\
-4 & 6 & 18.05 & \textbf{80.01} & 49.45 & \textbf{85.28} \\
+1 & 12.92 & 62.59 & 27.79 & 65.51 & $\mathbf{+37.71}$ \\
+2 & 11.75 & 74.16 & 29.61 & 78.25 & $\mathbf{+48.64}$ \\
+3 & 16.60 & 79.22 & 41.67 & 83.35 & $\mathbf{+41.69}$ \\
+4 & 18.05 & 80.01 & 49.45 & 85.28 & $\mathbf{+35.83}$ \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-At $m=2$, even when both observed tokens are accepted, four-token acceptance reaches \textbf{78.25\%} for \textsf{Continue} and \textbf{29.61\%} for \textsf{Lock} (Table~\ref{tab:dl_prefix}). This \textbf{48.64 percentage-point gap} shows that DAP-guided decisions distinguish extension potential among fully accepted prefixes.
+Could this gap simply reflect errors in the observed draft? When all $m$ observed tokens are accepted, \textsf{Continue} leads in \textbf{50 of 52} comparisons. Across the four depths in Table~\ref{tab:dl_prefix}, the pooled gap spans \textbf{\mbox{35.83--48.64} percentage points}. At $m=2$, the target accepts both subsequent tokens in \textbf{78.25\%} of \textsf{Continue} rounds versus \textbf{29.61\%} for \textsf{Lock}. Even among correct prefixes, DAP identifies promising extensions before either token is drafted, enabling OLS to allocate computation one step ahead.
 
 \paragraph{The value of confidence history.}
-At $m=2$, adding the first score to the second improves cross-fitted AUROC by 0.028--0.032 and lowers the Brier score by 0.021--0.025 in all four settings (Table~\ref{tab:dl_confidence}). Online, using history at all depths changes throughput by $-0.68\%$ to $+1.06\%$. Translating better forecasts into faster decoding also depends on decision costs (Tables~\ref{tab:dl_ablation} and~\ref{tab:dl_cost}).
+Does the first score add information beyond the second? At $m=2$, using both improves cross-fitted AUROC by 0.028--0.032 and lowers the Brier score by 0.021--0.025 in all four settings (Table~\ref{tab:dl_confidence}). Online, using history at all depths changes throughput by $-0.68\%$ to $+1.06\%$. Turning better forecasts into faster decoding also depends on decision costs (Tables~\ref{tab:dl_ablation} and~\ref{tab:dl_cost}).
 
 \subsection{Robustness and Output Consistency}
 \label{sec:exp_quality}
