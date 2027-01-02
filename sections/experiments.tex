@@ -78,11 +78,10 @@ DraftLatch leads adaptive methods in \textbf{all 14 settings}. It outperforms SV
 \label{sec:exp_ablation}
 
 \paragraph{Why Static-5?}
-Table~\ref{tab:dl_ablation} compares three policies across five workloads. Static-5 determines depth from training-set prefix acceptance rates without conditioning on the current draft. At both 8K and 32K, these rates exceed $\tau=0.40$ at depth five and fall below it at six (Appendix~\ref{app:measure}). Static-5 therefore drafts five tokens per round, retaining four predictor calls and readbacks but discarding their outputs. Best Fixed (Table~\ref{tab:dl_main}) selects depth by maximizing throughput on a development set.
+Table~\ref{tab:dl_ablation} tests whether conditioning draft depth on the current round improves throughput. At both 8K and 32K, five is the largest depth whose training-set prefix acceptance rate exceeds $\tau=0.40$ (Appendix~\ref{app:measure}). Static-5 drafts five tokens per round and discards all four predictions after readback. This control retains decision overhead while removing the influence of confidence on depth. Best Fixed (Table~\ref{tab:dl_main}) selects the fastest depth on development data.
 
 \begin{table}[!t]
-\caption{\textbf{Incremental changes across drafting policies (\%).}
-We compute geometric means of ratios across five equally weighted workloads. Depth, output tokens and time are per round. We count predictor calls per 1,000 decoded tokens. Paired 95\% bootstrap intervals apply to throughput gains.}
+\caption{\textbf{Online policy ablations (\%).} Static-5 retains four predictor calls and readbacks per round. OLS rows capture the full policy change. We average ratios geometrically over five \mbox{workloads}. Depth, output and time are per round, calls per 1,000 decoded tokens. Paired 95\% bootstrap CIs cover throughput gains.}
 \label{tab:dl_ablation}
 \centering
 \fontsize{8}{10}\selectfont
@@ -138,15 +137,15 @@ Arena CW & 9B & +46.40 & +14.58 & +10.92 & +3.30 \\
 \end{table}
 
 \paragraph{DAP adjusts depth in both directions.}
-After $m$ proposals, Stepwise uses a DAP variant to estimate the probability of accepting all $m+1$ tokens given the observed confidence history. It extends the draft if this estimate exceeds $\tau$. Relative to Static-5, Stepwise cuts average depth by about \textbf{40\%} while preserving over \textbf{98\%} of output per round.
+Using the first $m$ confidence scores, a DAP variant predicts acceptance through $m+1$. Stepwise extends the draft when this probability exceeds $\tau$. Relative to Static-5, it cuts mean depth by about \textbf{40\%} while retaining over \textbf{98\%} of output per round. Throughput rises by \textbf{13.50\% on 9B} and \textbf{13.20\% on 4B}.
 
-Throughput rises by \textbf{13.50\% on 9B} and \textbf{13.20\% on 4B}. On GSM8K, Stepwise lengthens 9B drafts by 22.57\%, increasing output per round by 17.07\% and throughput by 5.35\%.
+On GSM8K, Stepwise lengthens 9B drafts by 22.57\%, increasing output per round by 17.07\% and throughput by 5.35\%.
 
 \paragraph{OLS commits one step early.}
-DraftLatch predicts acceptance through position $m+2$. If this probability is at most $\tau$, OLS locks depth at $m+1$ and drafts the final token without reassessment. This raises the minimum depth from one to two. Across \textbf{all ten settings}, DraftLatch generates longer drafts with fewer predictor calls per 1,000 decoded tokens than Stepwise. Calls fall by \textbf{16.04\% on 9B} and \textbf{15.41\% on 4B}, with respective throughput gains of 0.45\% and 2.07\%.
+DraftLatch predicts acceptance through $m+2$ and locks depth at $m+1$ when this probability is at most $\tau$. OLS skips the final blocking readback and raises the minimum depth from one to two. Relative to Stepwise, calls per 1,000 decoded tokens fall by \textbf{16.04\% on 9B} and \textbf{15.41\% on 4B}. The full OLS policy raises net throughput by \textbf{0.45\%} and \textbf{2.07\%}, respectively. Output per round grows similarly, but round time rises less on 4B (2.03\% vs.\ 3.34\%).
 
 {\samepage
-At matched depths, omitting the final prediction and readback saves \textbf{\mbox{0.659--0.688~ms} per verification} (Table~\ref{tab:dl_cost}).\par}
+At fixed depths, the final prediction and readback together cost \textbf{\mbox{0.659--0.688~ms} per verification} (Table~\ref{tab:dl_cost}).\par}
 
 \subsection{When Does Adaptation Pay Off?}
 \label{sec:exp_analysis}
