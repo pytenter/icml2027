@@ -77,28 +77,28 @@ DraftLatch achieves the highest measured decoding throughput among adaptive meth
 
 Table~\ref{tab:dl_ablation} compares three decoding policies across MT-Bench, GSM8K, SPEED-Bench 8K, RoleBench and Arena-Hard CW. Our controlled reference, Static-5, fixes draft depth at five and retains four predictor evaluations per round, discarding their results after readback.
 
-\begin{table*}[!t]
-\caption{\textbf{Incremental ablation of DraftLatch across five workloads.}
-We report relative changes (\%) from the reference using equally weighted geometric means of workload ratios. Depth, Output and Time denote draft depth, output tokens and elapsed time per round. We count predictor calls per 1,000 decoded tokens. Paired 95\% bootstrap intervals apply to decoding throughput gains.}
+\begin{table}[!t]
+\caption{\textbf{Incremental effects of DAP and OLS (\%).}
+We compute relative changes from the geometric mean of ratios across five equally weighted workloads. Depth, output tokens and time are per round. Predictor calls are per 1,000 decoded tokens. Paired 95\% bootstrap intervals refer to throughput gains (Tok/s).}
 \label{tab:dl_ablation}
 \centering
-\small
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.06}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrr@{}}
+\fontsize{8}{10}\selectfont
+\setlength{\tabcolsep}{1.1pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-Model & Method & Reference & Depth & Output & Time & Calls $\downarrow$ & Throughput $\uparrow$ & 95\% CI \\
+Model & Depth & Output & Time & Calls $\downarrow$ & Tok/s $\uparrow$ & 95\% CI \\
 \midrule
-\multicolumn{9}{@{}l}{\textbf{Dynamic Acceptance Prediction (DAP)}} \\
-9B & Stepwise & Static-5 & $\mathbf{-39.86}$ & $-$1.60 & $-$13.30 & $-$23.90 & \textbf{+13.50} & [13.09, 13.93] \\
-4B & Stepwise & Static-5 & $\mathbf{-40.40}$ & $-$1.24 & $-$12.76 & $-$24.94 & \textbf{+13.20} & [12.77, 13.66] \\
+\multicolumn{7}{@{}l@{}}{\textbf{DAP}\quad Stepwise vs.\ Static-5} \\
+9B & $\mathbf{-39.86}$ & $-$1.60 & $-$13.30 & $-$23.90 & \textbf{+13.50} & [13.09, 13.93] \\
+4B & $\mathbf{-40.40}$ & $-$1.24 & $-$12.76 & $-$24.94 & \textbf{+13.20} & [12.77, 13.66] \\
 \midrule
-\multicolumn{9}{@{}l}{\textbf{One-Step Lookahead Stopping (OLS)}} \\
-9B & DraftLatch & Stepwise & \textbf{+22.35} & +3.81 & +3.34 & $\mathbf{-16.04}$ & \textbf{+0.45} & [0.29, 0.62] \\
-4B & DraftLatch & Stepwise & \textbf{+23.66} & +4.14 & +2.03 & $\mathbf{-15.41}$ & \textbf{+2.07} & [1.91, 2.23] \\
+\multicolumn{7}{@{}l@{}}{\textbf{OLS}\quad DraftLatch vs.\ Stepwise} \\
+9B & \textbf{+22.35} & +3.81 & +3.34 & $\mathbf{-16.04}$ & \textbf{+0.45} & [0.29, 0.62] \\
+4B & \textbf{+23.66} & +4.14 & +2.03 & $\mathbf{-15.41}$ & \textbf{+2.07} & [1.91, 2.23] \\
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{table}
 
 \paragraph{DAP adapts draft depth to acceptance potential.}
 Stepwise uses a one-step DAP variant to extend a draft of length $m$ whenever the predicted probability of accepting all $m+1$ tokens exceeds 0.40. On 9B, Stepwise shortens drafts by \textbf{62.69\%} on RoleBench, reducing round time by 24.21\%. Conversely, it extends drafts by \textbf{22.57\%} on GSM8K, increasing output per round by 17.07\%. Both adjustments improve throughput. Across workloads, Stepwise reduces average draft depth by approximately \textbf{40\%} while retaining over \textbf{98\%} of per-round output, yielding throughput gains of 13.50\% and 13.20\% on 9B and 4B, respectively.
