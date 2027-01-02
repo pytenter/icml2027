@@ -77,7 +77,8 @@ DraftLatch leads adaptive methods in \textbf{all 14 settings}. It outperforms SV
 \subsection{Ablation Study}
 \label{sec:exp_ablation}
 
-To study draft allocation and decision overhead, we compare three policies (Table~\ref{tab:dl_ablation}) on MT-Bench, GSM8K, SPEED-Bench 8K, RoleBench and Arena CW. Static-5 fixes depth at five and retains four predictor calls per round, discarding their outputs after readback.
+\paragraph{Why Static-5?}
+Table~\ref{tab:dl_ablation} compares three policies across five workloads. Static-5 determines depth from training-set prefix acceptance rates without conditioning on the current draft. At both 8K and 32K, these rates exceed $\tau=0.40$ at depth five and fall below it at six (Appendix~\ref{app:measure}). Static-5 therefore drafts five tokens per round, retaining four predictor calls and readbacks but discarding their outputs. Best Fixed (Table~\ref{tab:dl_main}) selects depth by maximizing throughput on a development set.
 
 \begin{table}[!t]
 \caption{\textbf{Incremental changes across drafting policies (\%).}
@@ -132,13 +133,15 @@ Model & Workload & Depth & Output & Time & Tok/s \\
 \end{table}
 
 \paragraph{DAP adjusts depth in both directions.}
-Stepwise extends a draft of length $m$ when its one-step DAP variant predicts acceptance of all $m+1$ tokens with probability above 0.40. Relative to Static-5 on 9B, it shortens drafts by \textbf{62.69\%} on RoleBench, reducing round time by 24.21\%. On GSM8K, it lengthens drafts by \textbf{22.57\%}, increasing output per round by 17.07\%. These adjustments raise throughput by 16.91\% and 5.35\%, respectively. Stepwise cuts average depth by about \textbf{40\%} while preserving over \textbf{98\%} of per-round output, raising throughput by 13.50\% on 9B and 13.20\% on 4B.
+After $m$ proposals, Stepwise uses a DAP variant to estimate the probability of accepting all $m+1$ tokens given the observed confidence history. It extends the draft if this estimate exceeds $\tau$. Relative to Static-5, Stepwise cuts average depth by about \textbf{40\%} while preserving over \textbf{98\%} of output per round.
 
-\paragraph{OLS commits to depth one step early.}
-DraftLatch forecasts acceptance through $m+2$. When this probability is at most 0.40, OLS locks depth at $m+1$ and drafts the final token without reassessment. This raises the minimum depth from one to two. Across \textbf{all ten settings}, DraftLatch generates longer drafts with fewer predictor calls per 1,000 decoded tokens than Stepwise. Calls decrease by \textbf{16.04\% on 9B} and \textbf{15.41\% on 4B}. For comparable output gains, round time increases less on 4B (2.03\% vs.\ 3.34\%), yielding a larger throughput improvement (2.07\% vs.\ 0.45\%).
+Throughput rises by \textbf{13.50\% on 9B} and \textbf{13.20\% on 4B}. On GSM8K, Stepwise lengthens 9B drafts by 22.57\%, increasing output per round by 17.07\% and throughput by 5.35\%.
+
+\paragraph{OLS commits one step early.}
+DraftLatch predicts acceptance through position $m+2$. If this probability is at most $\tau$, OLS locks depth at $m+1$ and drafts the final token without reassessment. This raises the minimum depth from one to two. Across \textbf{all ten settings}, DraftLatch generates longer drafts with fewer predictor calls per 1,000 decoded tokens than Stepwise. Calls fall by \textbf{16.04\% on 9B} and \textbf{15.41\% on 4B}, with respective throughput gains of 0.45\% and 2.07\%.
 
 {\samepage
-At matched fixed depths, omitting only the final prediction and readback saves \textbf{\mbox{0.659--0.688~ms} per verification} and improves throughput by 1.19--4.17\% across 16 configurations (Appendix~\ref{app:measure}, Table~\ref{tab:dl_cost}).\par}
+At matched depths, omitting the final prediction and readback saves \textbf{\mbox{0.659--0.688~ms} per verification} (Table~\ref{tab:dl_cost}).\par}
 
 \subsection{When Does Adaptation Pay Off?}
 \label{sec:exp_analysis}

@@ -3,25 +3,38 @@
 \label{app:measure}
 
 \paragraph{Main comparisons.}
-Tables~\ref{tab:dl_main} and~\ref{tab:dl_breakdown} use 7,168 runs on RTX 4090 D GPUs and 2,560 on RTX 4090 GPUs (Appendix~\ref{app:dl_decision}). SPEED-Bench uses high-entropy \texttt{open\_books} prompts. OWO uses costs from the last eight rounds. BanditSpec-15 tries depths 1 through 15 in order per request.
+Tables~\ref{tab:dl_main} and~\ref{tab:dl_breakdown} use 7,168 RTX 4090 D and 2,560 RTX 4090 runs. SPEED-Bench uses high-entropy \texttt{open\_books} prompts. OWO uses costs from the last eight rounds. BanditSpec-15 tries depths 1--15 in order per request.
 
-\paragraph{Component ablations.}
-Table~\ref{tab:dl_ablation} pairs four methods by input and GPU, reusing 2,048 RTX 4090 D runs on MT-Bench and GSM8K and adding 1,536 RTX 4090 runs. Minimum depth is one for Stepwise and two for DraftLatch. All 1,152 new speculative outputs match their 384 AR references. We exclude 555 records from an interrupted run with GPU contention. Quality scores include truncated and unparseable responses.
+\paragraph{Ablations.}
+Table~\ref{tab:dl_ablation} pairs runs by input and GPU. We reuse 2,048 RTX 4090 D runs (MT-Bench, GSM8K) and add 1,536 RTX 4090 runs (SPEED-Bench 8K, RoleBench, Arena CW). All 1,152 new speculative outputs match 384 AR references. We omit 555 records from a run halted amid GPU contention. We score truncated and unparseable outputs.
+
+\paragraph{Static-5 selection.}
+For each context length, $r_k$ is the fraction of 9B training rounds with $L_{15}\ge k$ (Section~\ref{sec:dap}). Since $r_k$ is nonincreasing, $\max\{k:r_k>0.40\}=5$ in both cases. Parentheses show counts at depths five and six.
+\par\smallskip
+{\centering\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Context & Rounds & $r_1$ (\%) & $r_2$ (\%) & $r_3$ (\%) & $r_4$ (\%) & $r_5$ (\%) & $r_6$ (\%) & $r_7$ (\%) & $r_8$ (\%) \\
+\midrule
+8K & 1,382 & 91.61 & 76.27 & 64.47 & 52.97 & \textbf{41.61} (575) & \textbf{33.86} (468) & 27.13 & 22.94 \\
+32K & 1,470 & 91.63 & 80.00 & 66.53 & 55.58 & \textbf{46.26} (680) & \textbf{39.73} (584) & 33.06 & 27.62 \\
+\bottomrule
+\end{tabular*}\par}
 
 \paragraph{Cumulative and end-to-end gains.}
 Relative to Static-5, DraftLatch improves decoding throughput by 14.02\% on 9B (95\% CI $[13.63,14.42]\%$) and 15.54\% on 4B ($[15.12,15.98]\%$). Including prefill, Stepwise gains 13.22\% and 12.88\% over Static-5. DraftLatch gains 0.48\% and 2.05\% over Stepwise, or 13.76\% and 15.19\% over Static-5.
 
-\paragraph{Variation across workloads.}
-Paired 95\% intervals for DraftLatch vs.\ Stepwise lie above zero on all five workloads on 4B and only GSM8K and RoleBench on 9B. At 8K on 9B, round time rises by 4.36\% and output by 4.18\%, reducing throughput by 0.17\% (95\% CI $[-0.43,0.09]\%$).
+\paragraph{OLS by workload.}
+Paired 95\% CIs for DraftLatch vs.\ Stepwise lie above zero on all five 4B tasks and only GSM8K and RoleBench on 9B. At 8K on 9B, round time rises 4.36\% and output 4.18\%, so throughput falls 0.17\% ($[-0.43,0.09]\%$).
 
-\paragraph{Aggregation and uncertainty.}
-We divide total tokens by total time within each GPU and workload, resampling paired inputs by MT-Bench category, SPEED-Bench length quartile or RoleBench role. We keep both turns together. With Bonferroni correction, 12 of 14 intervals vs.\ Best Fixed are positive. Both RoleBench intervals remain negative even when clustering two identical rendered prompts. Intervals cover input sampling only, excluding timing variation and task selection.
+\paragraph{Uncertainty.}
+We divide total tokens by total time per GPU and workload. Paired resampling uses MT-Bench categories (turns paired), SPEED-Bench length quartiles or RoleBench roles. Bonferroni intervals vs.\ Best Fixed are positive in 12/14 settings. Both RoleBench CIs stay negative after clustering two identical rendered prompts. CIs cover input sampling only.
 
-\paragraph{What does confidence history add?}
-We predict $L_{15}\ge m+2$ from $s_m$ or $s_{1:m}$ using two folds by prompt per model across both lengths. Figure~\ref{fig:motivation}e uses history on 22,651 forced drafts. Online tests use each variant at all depths on 16 development prompts per length and model (10,000 paired draws).
+\paragraph{Confidence history.}
+We predict $L_{15}\ge m+2$ on 22,651 forced drafts (Figure~\ref{fig:motivation}e). We pool both lengths and split prompts into two folds per model. Online tests use each variant at all depths on 16 development prompts per length and model (10,000 paired draws).
 
 \begin{table}[!ht]
-\caption{\textbf{Earlier confidence scores.} We predict $L_{15}\ge j$ from the latest score (L) or history through $m$ (H). The last column gives the throughput change from L to H with paired 95\% bootstrap intervals.}
+\caption{\textbf{Predicting $L_{15}\ge j$.} Latest score $s_m$ (L) vs.\ history $s_{1:m}$ (H). Throughput changes from L to H with paired 95\% bootstrap CIs.}
 \label{tab:dl_confidence}
 \centering
 \small
@@ -44,8 +57,8 @@ Model & Context & L & H & L & H & L & H & L & H & Estimate [95\% CI] \\
 \end{tabular*}
 \end{table}
 
-\paragraph{Cost of the final decision.}
-Both paths assess proposals 1 to $k-1$. One also assesses $k$ and discards the result after readback. Extra time is per verification, including those emitting no tokens. Each cell covers eight prompts tested twice. Figure~\ref{fig:motivation}f uses 10,000 paired draws by prompt.
+\paragraph{Final decision.}
+Both paths assess tokens 1 to $k-1$. One also assesses $k$ and discards its readback. We time all verifications, even those with no output. Each cell uses eight prompts twice (10,000 paired draws by prompt in Figure~\ref{fig:motivation}f).
 
 \begin{table}[!ht]
 \caption{\textbf{Omitting the final assessment on RTX 4090 D.} Savings per verification and throughput gains at matched depths.}
