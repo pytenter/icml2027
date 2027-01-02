@@ -1,5 +1,12 @@
-\section{Evaluation Inputs and Future-Prefix Acceptance}
+\clearpage
+\section{Speculation Depth and Future-Prefix Acceptance}
 \label{app:dl_decision}
+
+\paragraph{Maximum verification width.}
+The largest verification graph accommodates 16 positions. One position holds the last committed token, leaving room for $K=15$ proposals. At $m=13$, OLS makes its last decision. Figure~\ref{fig:dl_decision} shows how often the target accepts the full 15-token prefix when OLS chooses depth 15 or locks at 14.
+
+\paragraph{Forced-draft protocol.}
+Both models use the same 16 development prompts per length. At 22,651 round starts with over 16 output tokens remaining, we force 15 proposals to observe $L_{15}$ and replay the 104-parameter controller on the recorded scores until OLS fixes the depth. We exclude forced drafts from online throughput measurements.
 
 \begin{figure}[h]
 \centering
@@ -7,21 +14,6 @@
 \caption{\textbf{Prefix acceptance through position $m+2$.} Blue and orange show the fraction of forced drafts with $L_{15}\ge m+2$ for Continue and Lock, respectively. At $m=13$, Continue selects depth 15 without another prediction.}
 \label{fig:dl_decision}
 \end{figure}
-
-\paragraph{Development and evaluation inputs.}
-Best Fixed uses 16 MT-Bench dialogues, 32 GSM8K questions, 32 HumanEval tasks, 16 SPEED-Bench prompts per length and 40 each for RoleBench and Arena CW. Evaluation inputs are disjoint. All methods share the first AR reply on MT-Bench. RoleBench covers ten held-out roles with eight English questions each.
-
-\paragraph{Evaluation protocol.}
-We selected RoleBench and Arena CW after comparing DraftLatch with SVIP on these tasks and LongFact-Concepts. We timed all eight methods on the same RoleBench and Arena CW prompts with the controller frozen. Table~\ref{tab:dl_main} excludes LongFact-Concepts because it lacks a Best Fixed measurement.
-
-\paragraph{Hardware.}
-We split MT-Bench, GSM8K, HumanEval and SPEED-Bench inputs across two RTX 4090 D GPUs. For RoleBench and Arena CW, we used one RTX 4090 per model. We timed all methods on the same GPU for each input.
-
-\paragraph{SPEED-Bench sensitivity.}
-Tables~\ref{tab:dl_main} and~\ref{tab:dl_ablation} use the same 32 evaluation prompts at 8K on different GPUs. Both Aligned AR and DraftLatch change output length across runs on 26 prompts for 9B and 24 for 4B. Draft counts change on the remaining 14 model--prompt pairs. The cause is unresolved. We compare methods only within runs. Excluding 8K from Table~\ref{tab:dl_ablation}, DraftLatch gains $0.61\%$ (95\% CI $[0.42,0.80]\%$) over Stepwise on 9B and $2.07\%$ ($[1.88,2.26]\%$) on 4B.
-
-\paragraph{Forced-draft protocol.}
-Both models use the same 16 development prompts per length. At 22,651 round starts with over 16 output tokens remaining, we force 15 proposals to observe $L_{15}$ and replay the 104-parameter controller on the recorded scores until OLS fixes the depth. We exclude forced drafts from online throughput measurements.
 
 \paragraph{Selective use of depth 15.}
 On SPEED-Bench 32K, fixed depth 15 trails peak throughput by 29--35\% (Figure~\ref{fig:motivation}(b)). In 8K and 32K replays, OLS selects $D=15$ in 2,855/22,651 rounds (\textbf{12.60\%}). All 15 are accepted in 2,258 of them (\textbf{79.09\%}).

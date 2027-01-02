@@ -51,16 +51,16 @@ The geometric mean (GM) gives each benchmark equal weight, split evenly between 
 \label{sec:exp_setup}
 
 \paragraph{Models and decoder.}
-We run Qwen3.5-9B and Qwen3.5-4B in SGLang 0.5.19 \citep{zheng2024sglang} on RTX 4090 and 4090 D GPUs (single request, greedy decoding, thinking disabled, seed~1). All speculative methods use native MTP, FP32 GDN states, a full BF16 KV cache and 32 ReplaySSM slots \citep{liou2026replayssm}. Our widest CUDA graph for verification fits 16 tokens including the last committed token, so we set $K=15$. OLS selects the depth $D$ each round. We train DAP on 2,852 round starts from 128 prompts on 9B (Section~\ref{sec:dap}). Both models share its 104 frozen parameters, normalization statistics and default $\tau=0.40$ on all tasks.
+We run Qwen3.5-9B and 4B in SGLang 0.5.19 \citep{zheng2024sglang} on RTX 4090 and 4090 D GPUs (single request, greedy decoding, thinking disabled, seed~1). All speculative methods use native MTP, FP32 GDN states, a full BF16 KV cache and 32 ReplaySSM slots \citep{liou2026replayssm}. The widest verification graph fits 16 positions including the last committed token, giving $K=15$. We train DAP on 2,852 round starts from 128 prompts on 9B (Section~\ref{sec:dap}). Both models share its 104 frozen parameters, normalization statistics and $\tau=0.40$.
 
 \paragraph{Benchmarks.}
-We use 64 two-turn MT-Bench dialogues \citep{zheng2023judging}, 128 GSM8K questions \citep{cobbe2021training}, 128 HumanEval tasks \citep{chen2021evaluating}, 32 SPEED-Bench prompts each at 8K and 32K \citep{abramovich2026speed}, 80 RoleBench prompts \citep{wang2024rolellm} and 80 creative writing prompts from Arena-Hard v2.0 \citep{li2024crowdsourced}. Generation stops at EOS or at 4,096 tokens on SPEED-Bench and 1,024 elsewhere (Appendix~\ref{app:dl_decision}).
+We use 64 two-turn MT-Bench dialogues \citep{zheng2023judging}, 128 GSM8K questions \citep{cobbe2021training}, 128 HumanEval tasks \citep{chen2021evaluating}, 32 SPEED-Bench prompts each at 8K and 32K \citep{abramovich2026speed}, 80 RoleBench prompts \citep{wang2024rolellm} and 80 creative writing prompts from Arena-Hard v2.0 \citep{li2024crowdsourced}. Generation stops at EOS or at 4,096 tokens on SPEED-Bench and 1,024 elsewhere (Appendix~\ref{app:evaluation}).
 
 \paragraph{Baselines.}
-Aligned AR shares the verifier's numerical settings. Best Fixed selects the fastest depth from 1 to 15 per model and workload on a separate development set. Draft \& Verify, SpecDec++ and SVIP adapt within rounds. OWO and BanditSpec-15 adapt across rounds (Section~\ref{sec:related_work}).
+Aligned AR shares the verifier's numerical settings. Best Fixed tunes depth (1--15) on development data per model and workload. Draft \& Verify, SpecDec++ and SVIP adapt within rounds. OWO and BanditSpec-15 choose depths across rounds. Appendix~\ref{app:baselines} details baseline adaptation, training and calibration for native MTP.
 
 \paragraph{Metrics and measurement.}
-We measure decoding throughput as total decoded tokens divided by total decoding time, including prediction, synchronization and exploration but excluding the first response packet and its latency. End-to-end throughput includes prefill. We time each method once per input on the same GPU. Table~\ref{tab:dl_main} reports geometric mean speedups over Aligned AR across GPUs per workload, then across six equally weighted benchmarks, splitting the weight of SPEED-Bench equally between 8K and 32K. Paired 95\% bootstrap intervals (50,000 input resamples) capture input sampling uncertainty, excluding run-to-run variation and benchmark selection (Appendix~\ref{app:measure}).
+We measure decoding throughput as total decoded tokens divided by total decoding time, including prediction, synchronization and exploration but excluding the first response packet and its latency. End-to-end throughput includes prefill. We time each method once per input on the same GPU. Table~\ref{tab:dl_main} reports geometric mean speedups over Aligned AR across GPUs per workload, then across six equally weighted benchmarks, splitting the weight of SPEED-Bench equally between 8K and 32K. Paired 95\% bootstrap intervals (50,000 input resamples) capture input sampling uncertainty, excluding run-to-run variation and benchmark selection (Appendix~\ref{app:evaluation}).
 
 \subsection{Main Results}
 \label{sec:exp_main}
@@ -213,4 +213,4 @@ Equation~\eqref{eq:fixed_extension} gives an expected net gain of $q_m-\tau$ for
 At all five tested values from 0.35 to 0.55, throughput stays \textbf{within 1\%} of the default on both models (Figure~\ref{fig:dl_tau}). The shared default $\tau=0.40$ retains \textbf{99.37\% and 99.76\%} of the measured peaks on 9B and 4B, respectively (Appendix~\ref{app:fixed}).
 
 \paragraph{Greedy output agreement.}
-DraftLatch retains the target's greedy verification rule. With a 2,048-token limit, it matches Aligned AR token for token, including termination, on \textbf{all 2,966 model--input pairs} from GSM8K and HumanEval.
+With greedy verification and a 2,048-token limit, DraftLatch matches Aligned AR token for token, including termination, on \textbf{all 2,966 model--input pairs} across GSM8K and HumanEval (Appendix~\ref{app:quality}).

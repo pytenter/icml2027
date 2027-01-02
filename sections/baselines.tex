@@ -1,0 +1,112 @@
+\section{Baseline Implementation and Calibration}
+\label{app:baselines}
+
+% Number only the two baseline tables locally. Resume the paper's table
+% sequence for the component diagnostics referenced by Sections 5.3 and 5.4.
+\begingroup
+\edef\savedtablecounter{\number\value{table}}
+\setcounter{table}{0}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\renewcommand{\theHtable}{baseline.\arabic{table}}
+
+\subsection{Shared Decoding Framework}
+\label{app:shared_decoder}
+
+We implement the five adaptive baselines in the same native MTP and ReplaySSM decoder as DraftLatch. For each model, the policies share the target, draft module, full attention history, greedy verification rule and recurrent-state recovery procedure. All use a maximum depth of $K=15$ and a maximum verification width of 16. Table~\ref{tab:baseline_config} distinguishes policies that stop a draft in progress from those that choose a depth before the round begins. We time online prediction, synchronization and exploration. Offline fitting and calibration fall outside the timing window for every method.
+
+\begin{table}[!ht]
+\caption{\textbf{Adaptive baselines in Table~\ref{tab:dl_main}.} We reset online feedback for each request. For SpecDec++, $d$ counts applications of the shared residual block and $h$ is the rejection threshold.}
+\label{tab:baseline_config}
+\centering\small
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Method & Decision signal & Configuration \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Within-round adaptation}}\\
+Draft \& Verify & Top-1 confidence & $\gamma_0=0.60$, $\alpha=0.90$, smoothing $0.5$, step $0.001$\\
+SpecDec++ & Cumulative rejection risk & $(d,h)=(3,0.50)$ on 9B and $(0,0.90)$ on 4B\\
+SVIP & Full-vocabulary entropy & $\eta=0.86233$ nats across models and workloads\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Across-round adaptation}}\\
+OWO & Acceptance and round time & Initial depths 2 and 5, eight-round window\\
+BanditSpec-15 & Round throughput & UCBSpec, 15 arms, $\delta=0.05$, scale 15 tokens/s\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Calibration of SVIP}
+\label{app:svip}
+
+\paragraph{Entropy-based stopping.}
+Following SVIP \citep{zhang2025draft}, we compute the entropy of the native MTP distribution $p_m$ over the full vocabulary $\mathcal V$ at position $m$. We use natural logarithms, stop when $H_m>\eta$ and retain the triggering proposal for verification. Online timing includes entropy computation and readback.
+\[
+ H_m=-\sum_{v\in\mathcal V}p_m(v)\log p_m(v),
+ \qquad
+ \mathcal H=\{0.04\times 60^{i/8}\mid i=0,\ldots,8\}.
+\]
+
+\paragraph{Threshold selection.}
+We calibrate $\eta$ on 2,852 recorded round starts from 128 Qwen3.5-9B development prompts. At each context length (8K and 32K), we split prompts into four folds. For each held-out fold, we evaluate the nine logarithmically spaced thresholds in $\mathcal H$ on the other three folds. We maximize the ratio of total delivered tokens to estimated total time in offline replay, including controller overhead and segmented drafting costs.
+
+\textbf{All eight selections yield the same threshold, $\eta=0.86233$ nats.} We freeze it on 9B and transfer it unchanged to 4B across all six benchmarks. Table~\ref{tab:dl_main} reports online throughput measured with this shared threshold.
+
+\subsection{Training and Selection of SpecDec++}
+\label{app:specdec}
+
+\paragraph{Adaptation to native MTP.}
+For SpecDec++ \citep{huang2025specdec}, we freeze the target and MTP module and train one acceptance head per model. Generating proposal $m\ge2$ exposes the hidden state of proposal $m-1$. The head uses it to estimate $\hat a_{m-1}$, the probability of accepting that proposal given acceptance of all earlier ones. Each round starts with a product of one. We accumulate in FP32 and stop at the first $m$ satisfying
+\[
+  1-\prod_{j=1}^{m-1}\hat a_j>h.
+\]
+We retain the triggering proposal and verify all $m$ tokens.
+
+\paragraph{Training data.}
+For each model, we force 15 proposals per round on 128 prompts spanning 8K and 32K. Greedy trajectories without target-token mixing preserve native MTP state transitions. We label observed proposals through the first rejection and mask later and unobserved positions (Table~\ref{tab:specdec_training}).
+
+\paragraph{Architecture and optimization.}
+We apply the residual block $\mathbf{x}\leftarrow\mathbf{x}+\operatorname{SiLU}(W\mathbf{x}+\mathbf b)$ either zero or three times, sharing weights across applications, then use a linear layer and two-class softmax. We train the head with weighted cross-entropy, assigning weights of 6 to rejection and 1 to acceptance.
+
+\begin{table}[!ht]
+\caption{\textbf{SpecDec++ training and calibration.} We refit each selected head on all 128 prompts.}
+\label{tab:specdec_training}
+\centering\small
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.09}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{\hspace{1.8em}}lrr@{}}
+\toprule
+Training data & 9B & 4B & Optimization and selection & 9B & 4B\\
+\midrule
+Training prompts & 128 & 128 & Optimizer & AdamW & AdamW\\
+Fitting / validation prompts & 96 / 32 & 96 / 32 & Learning rate & $10^{-4}$ & $10^{-4}$\\
+Collected rounds & 5,084 & 4,584 & Batch size & 256 & 256\\
+Valid labels & 23,596 & 23,068 & Epochs & 5 & 5\\
+Fitting labels & 17,605 & 17,281 & Rejection / acceptance weight & 6 / 1 & 6 / 1\\
+Validation labels & 5,991 & 5,787 & Random seed & 446 & 446\\
+Hidden dimension & 4,096 & 2,560 & Selected $(d,h)$ & $\mathbf{(3,0.50)}$ & $\mathbf{(0,0.90)}$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Joint model selection.}
+We fit each head on three folds (96 prompts) and validate on the fourth (32 prompts). We rank all ten pairs of $d\in\{0,3\}$ and $h\in\{0.1,0.3,0.5,0.7,0.9\}$ by estimated validation throughput, including measured prediction and synchronization costs. We freeze the refitted heads and selected thresholds in Table~\ref{tab:specdec_training} for online evaluation.
+
+\subsection{Other Adaptive Baselines}
+\label{app:other_baselines}
+
+\paragraph{Draft \& Verify.}
+We adapt the confidence rule of \citet{zhang2024draft} to native MTP. Each request starts at $\gamma=0.60$. We stop when the top-1 probability falls below $\gamma$, retaining the triggering proposal. For $L$ accepted tokens out of $k$ proposals, we initialize the smoothed rate to $r=L/k$ and subsequently update $r\leftarrow 0.5r+0.5L/k$. We raise $\gamma$ by 0.001 if $r\le\alpha$ and lower it by 0.001 otherwise. We select $\alpha=0.90$ from $\{0.70,0.80,0.85,0.90\}$ on 9B and reuse it on 4B.
+
+\paragraph{Online Window Optimization (OWO).}
+We initialize each request at depths 2 and 5 and fit $T(k)=b+c(k-1)$ to the latest eight completed rounds \citep{liu2025dropin}. With $S$ accepted proposals and $F$ rounds containing a rejection in this window, we select
+\[
+ \hat\beta=\min\!\left(0.98,\frac{S}{S+F}\right),
+ \qquad k^\star=\arg\max_{k\in\{1,\ldots,15\}}
+ \frac{1-\hat\beta^{k+1}}{1+(k-1)c/b}.
+\]
+If the fit is singular or either coefficient is nonpositive, we reuse the last valid $c/b$. Until the first valid fit, we alternate between depths 2 and 5.
+
+\paragraph{BanditSpec-15.}
+UCBSpec \citep{hou2025banditspec} tries depths 1--15 in order within each request, then selects the arm with the highest upper confidence bound. The reward is $(L+1)/T$ for a round lasting $T$ seconds. We use $\delta=0.05$ and an exploration scale of 15 tokens/s, counting exploration time in throughput.
+
+\setcounter{table}{\savedtablecounter}
+\endgroup

@@ -1,15 +1,17 @@
-\clearpage
-\section{Drafting Penalty Selection and Sensitivity}
+\section{Robustness and Measurement Stability}
 \label{app:fixed}
 
+\paragraph{SPEED-Bench sensitivity.}
+Tables~\ref{tab:dl_main} and~\ref{tab:dl_ablation} use the same 32 evaluation prompts at 8K on different GPUs. Both Aligned AR and DraftLatch change output length across runs on 26 prompts for 9B and 24 for 4B. Draft counts change on the remaining 14 model--prompt pairs. The cause is unresolved. We compare methods only within runs. Excluding 8K from Table~\ref{tab:dl_ablation}, DraftLatch gains $0.61\%$ (95\% CI $[0.42,0.80]\%$) over Stepwise on 9B and $2.07\%$ ($[1.88,2.26]\%$) on 4B.
+
 \paragraph{Choosing the default.}
-An initial comparison on 32 SPEED-Bench development prompts motivated using a shared penalty of 0.40 across context lengths. We fixed it before the main evaluation. All sweeps below use the 104-parameter predictor and vary only the penalty within each comparison.
+We fixed $\tau=0.40$ before evaluation using 32 SPEED-Bench development prompts. Each sweep varies only $\tau$ with the 104-parameter predictor frozen.
 
 \paragraph{Nine-point sweep on RTX 4090 D.}
-The penalty sweeps use four benchmarks. MT-Bench, GSM8K and HumanEval each receive weight $1/4$, and SPEED-Bench 8K and 32K each receive $1/8$. The nine-point sweep uses eight examples per workload, drawn from the short-context evaluation sets and the SPEED-Bench development sets. The default falls 0.63\% below the measured peak on 9B ($\tau=0.45$) and 0.24\% below it on 4B ($\tau=0.50$).
+All sweeps weight MT-Bench, GSM8K and HumanEval at $1/4$ each and SPEED-Bench 8K and 32K at $1/8$ each. We use eight examples per workload from the short-context evaluation and SPEED-Bench development sets. The default trails the 9B peak ($\tau=0.45$) by 0.63\% and the 4B peak ($\tau=0.50$) by 0.24\%.
 
 \begin{table}[!ht]
-\caption{\textbf{Nine-point sensitivity of decoding throughput (\%).} Changes from $\tau=0.40$ by length and across all four benchmarks. Bold marks row maxima.}
+\caption{\textbf{Decoding throughput change from $\tau=0.40$ (\%).} Bold marks each row maximum.}
 \label{tab:dl_tau32}
 \centering\small\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.08}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
@@ -28,7 +30,7 @@ Model & Workload & 0.20 & 0.25 & 0.30 & 0.35 & 0.40 & 0.45 & 0.50 & 0.55 & 0.60 
 \end{table}
 
 \paragraph{Fine-grained screening on RTX 4090.}
-On 56 development examples per model, we evaluated three groups of eight alternatives, each with its own 0.40 reference on the same GPU. We ranked by the geometric mean of decoding ratios, weighting both models and all four benchmarks equally.
+On 56 development examples per model, we compared three groups of eight penalties with a same-GPU 0.40 reference per group. We ranked throughput ratios by geometric mean with equal weights across models and benchmarks.
 
 \begin{table}[!ht]
 \caption{\textbf{All 25 screening values.} Aggregate decoding gains (\%) over 0.40 in each group. Bold marks the three selected alternatives.}
@@ -48,13 +50,13 @@ $\tau$ & Change & $\tau$ & Change & $\tau$ & Change & $\tau$ & Change & $\tau$ &
 \end{table}
 
 \paragraph{Retest and uncertainty.}
-We retimed the three leaders and 0.40 together on the original 56 and 56 additional development examples. We recompute throughput from totals for each subset and the full sample. The 50,000 paired bootstrap draws share input weights across models and penalties. Simultaneous intervals use the 95th percentile of the range of centered bootstrap log ratios across the four penalties. The retest reuses screening inputs, so we treat these comparisons as exploratory.
+We retimed the three leaders and 0.40 on the original 56 and 56 additional examples, computing throughput from totals per subset and overall. Across 50,000 paired bootstrap draws with input weights shared across models and penalties, simultaneous intervals use the 95th percentile of the range of centered bootstrap log ratios across penalties. Reusing screening inputs makes this retest exploratory.
 
 \paragraph{Shared GPU use.}
-In this separate RTX 4090 study, sampling roughly every ten seconds detected other GPU processes during 403 of 1,728 speculative screening requests and 153 of 512 retest requests on 4B. We retained these timings. The intervals do not capture variation from GPU contention, which may affect the ranking of penalties.
+On 4B in the separate RTX 4090 study, sampling roughly every ten seconds detected competing processes during 403/1,728 screening and 153/512 retest requests. We retained these timings. Contention may affect rankings and falls outside the reported uncertainty.
 
 \begin{table}[!ht]
-\caption{\textbf{Retest on 112 development examples.} Decoding gains over 0.40 (\%) and simultaneous intervals for all 112. End-to-end gains include prefill.}
+\caption{\textbf{Retest on 112 examples.} Gains over 0.40 (\%) with simultaneous intervals. End-to-end gains include prefill.}
 \label{tab:dl_retest}
 \centering\small\setlength{\tabcolsep}{1pt}\renewcommand{\arraystretch}{1.1}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrcr@{}}

@@ -1,0 +1,6 @@
+\section{Output Consistency and Task Quality}
+\label{app:quality}
+
+\paragraph{Greedy decoding (Section~\ref{sec:exp_quality}).}
+With a limit of 2,048 output tokens, DraftLatch matches Aligned AR token for token, including termination, on all 2,966 model--input pairs. We include truncated and unparseable outputs in scoring.
+On 9B, DraftLatch and Aligned AR both achieve 88.02\% GSM8K accuracy (1,161/1,319) and 83.54\% HumanEval pass@1 (137/164). On 4B, both score 86.13\% (1,136/1,319) and 76.22\% (125/164), respectively.

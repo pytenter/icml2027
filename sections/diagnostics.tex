@@ -1,15 +1,9 @@
 \clearpage
-\section{Measurement and Component Diagnostics}
+\section{Ablation and Execution Costs}
 \label{app:measure}
 
-\paragraph{Main comparisons.}
-Tables~\ref{tab:dl_main} and~\ref{tab:dl_breakdown} use 7,168 RTX 4090 D and 2,560 RTX 4090 runs. SPEED-Bench uses high-entropy \texttt{open\_books} prompts. OWO uses costs from the last eight rounds. BanditSpec-15 tries depths 1--15 in order per request. We stratify resampling by MT-Bench category (paired turns), SPEED-Bench length quartile or RoleBench role. Of 14 Bonferroni CIs vs.\ Best Fixed, 12 are positive. Both RoleBench CIs stay negative after clustering two identical prompts.
-
-\paragraph{Greedy decoding (Section~\ref{sec:exp_quality}).}
-On 9B, DraftLatch and Aligned AR both achieve 88.02\% GSM8K accuracy (1,161/1,319) and 83.54\% HumanEval pass@1 (137/164). On 4B, both score 86.13\% (1,136/1,319) and 76.22\% (125/164), respectively.
-
-\paragraph{Ablations.}
-Table~\ref{tab:dl_ablation} pairs runs by input and GPU. We reuse 2,048 RTX 4090 D runs (MT-Bench, GSM8K) and add 1,536 RTX 4090 runs (SPEED-Bench 8K, RoleBench, Arena CW). All 1,152 new speculative outputs match 384 AR references. We omit 555 records from a run halted amid GPU contention. We score truncated and unparseable outputs.
+\paragraph{Ablation protocol.}
+Table~\ref{tab:dl_ablation} pairs runs by input and GPU. We reuse 2,048 RTX 4090 D runs (MT-Bench, GSM8K) and add 1,536 RTX 4090 runs (SPEED-Bench 8K, RoleBench, Arena CW). All 1,152 new speculative outputs match 384 AR references. We omit 555 records from a run halted amid GPU contention.
 
 \paragraph{Static-5 selection.}
 For each context length, $r_k$ is the fraction of 9B training rounds with $L_{15}\ge k$ (Section~\ref{sec:dap}). Since $r_k$ is nonincreasing, $\max\{k:r_k>0.40\}=5$ in both cases. Parentheses show counts at depths five and six.
@@ -57,7 +51,7 @@ Model & Context & Latest & History & $\Delta$ & Latest & History & Latest & Hist
 \end{tabular*}
 \end{table}
 
-\paragraph{Final decision.}
+\paragraph{Cost of the final decision.}
 Both paths assess tokens 1 to $k-1$. One also assesses $k$ and discards its readback. We time all verifications, even those with no output. Each cell uses eight prompts twice (10,000 paired draws by prompt in Figure~\ref{fig:motivation}f).
 
 \begin{table}[!ht]
