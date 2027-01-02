@@ -193,8 +193,8 @@ $m$ & Lock & Cont. & Lock & Cont. & $\Delta$ (pp) \\
 
 Could this gap simply reflect errors in the observed draft? When all $m$ observed tokens are accepted, \textsf{Continue} leads in \textbf{50 of 52} comparisons. Across the four depths in Table~\ref{tab:dl_prefix}, the pooled gap spans \textbf{\mbox{35.83--48.64} percentage points}. At $m=2$, the target accepts both subsequent tokens in \textbf{78.25\%} of \textsf{Continue} rounds versus \textbf{29.61\%} for \textsf{Lock}. Even among correct prefixes, DAP identifies promising extensions before either token is drafted, enabling OLS to allocate computation one step ahead.
 
-\paragraph{The value of confidence history.}
-Does the first score add information beyond the second? At $m=2$, using both improves cross-fitted AUROC by 0.028--0.032 and lowers the Brier score by 0.021--0.025 in all four settings (Table~\ref{tab:dl_confidence}). Online, using history at all depths changes throughput by $-0.68\%$ to $+1.06\%$. Turning better forecasts into faster decoding also depends on decision costs (Tables~\ref{tab:dl_ablation} and~\ref{tab:dl_cost}).
+\paragraph{The predictive value of confidence history.}
+Do earlier confidence scores help predict acceptance through position $m+2$? Across both models and both context lengths, using $s_{1:m}$ instead of $s_m$ alone improves cross-fitted AUROC by \textbf{0.028--0.032} at $m=2$ and \textbf{0.037--0.061} at $m=3$ (Table~\ref{tab:dl_confidence}).
 
 \subsection{Robustness and Output Consistency}
 \label{sec:exp_quality}

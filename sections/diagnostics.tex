@@ -31,28 +31,26 @@ Paired 95\% CIs for DraftLatch vs.\ Stepwise lie above zero on all five 4B tasks
 We divide total tokens by total time per GPU and workload. Paired resampling uses MT-Bench categories (turns paired), SPEED-Bench length quartiles or RoleBench roles. Bonferroni intervals vs.\ Best Fixed are positive in 12/14 settings. Both RoleBench CIs stay negative after clustering two identical rendered prompts. CIs cover input sampling only.
 
 \paragraph{Confidence history.}
-We predict $L_{15}\ge m+2$ on 22,651 forced drafts (Figure~\ref{fig:motivation}e). We pool both lengths and split prompts into two folds per model. Online tests use each variant at all depths on 16 development prompts per length and model (10,000 paired draws).
+We predict $L_{15}\ge m+2$ on the 22,651 forced drafts from Appendix~\ref{app:dl_decision} (Figure~\ref{fig:motivation}e). For each model, we pool both context lengths and split prompts into two folds. We fit each predictor on one fold and score the other, then swap folds. Table~\ref{tab:dl_confidence} reports AUROC separately for each context length using these held-out predictions.
 
 \begin{table}[!ht]
-\caption{\textbf{Predicting $L_{15}\ge j$.} Latest score $s_m$ (L) vs.\ history $s_{1:m}$ (H). Throughput changes from L to H with paired 95\% bootstrap CIs.}
+\caption{\textbf{Cross-fitted AUROC for future-prefix acceptance.} We compare the latest score ($s_m$) with the confidence history ($s_{1:m}$). $\Delta$ is the AUROC gain from adding earlier scores, computed before rounding.}
 \label{tab:dl_confidence}
 \centering
 \small
-\setlength{\tabcolsep}{1.2pt}
-\renewcommand{\arraystretch}{1.04}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
 \toprule
-& & \multicolumn{4}{c}{$m=2$, $j=4$} & \multicolumn{4}{c}{$m=3$, $j=5$} & Natural decoding \\
-\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(l){11-11}
-& & \multicolumn{2}{c}{AUROC $\uparrow$} & \multicolumn{2}{c}{Brier $\downarrow$} & \multicolumn{2}{c}{AUROC $\uparrow$} & \multicolumn{2}{c}{Brier $\downarrow$} & Throughput change (\%) \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
-Model & Context & L & H & L & H & L & H & L & H & Estimate [95\% CI] \\
+ & & \multicolumn{3}{c}{$m=2$, predict $L_{15}\ge 4$} & \multicolumn{3}{c}{$m=3$, predict $L_{15}\ge 5$} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Model & Context & Latest & History & $\Delta$ & Latest & History & $\Delta$ \\
 \midrule
-9B & 8K & 0.890 & \textbf{0.921} & 0.133 & \textbf{0.107} & 0.921 & \textbf{0.957} & 0.107 & \textbf{0.070} & $+1.059\;[+0.081,\,+1.901]$ \\
- & 32K & 0.864 & \textbf{0.896} & 0.145 & \textbf{0.123} & 0.863 & \textbf{0.923} & 0.132 & \textbf{0.096} & $-0.105\;[-0.938,\,+0.756]$ \\
-\cmidrule(l){2-11}
-4B & 8K & 0.891 & \textbf{0.922} & 0.128 & \textbf{0.102} & 0.900 & \textbf{0.952} & 0.119 & \textbf{0.076} & $-0.532\;[-1.025,\,-0.041]$ \\
- & 32K & 0.884 & \textbf{0.912} & 0.138 & \textbf{0.117} & 0.886 & \textbf{0.926} & 0.136 & \textbf{0.104} & $-0.677\;[-1.731,\,+0.325]$ \\
+9B & 8K & 0.890 & 0.921 & $\mathbf{+0.031}$ & 0.921 & 0.957 & $\mathbf{+0.037}$ \\
+ & 32K & 0.864 & 0.896 & $\mathbf{+0.032}$ & 0.863 & 0.923 & $\mathbf{+0.061}$ \\
+\cmidrule(l){2-8}
+4B & 8K & 0.891 & 0.922 & $\mathbf{+0.031}$ & 0.900 & 0.952 & $\mathbf{+0.052}$ \\
+ & 32K & 0.884 & 0.912 & $\mathbf{+0.028}$ & 0.886 & 0.926 & $\mathbf{+0.041}$ \\
 \bottomrule
 \end{tabular*}
 \end{table}
