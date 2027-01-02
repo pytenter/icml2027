@@ -1,4 +1,4 @@
-% Six-benchmark Table 1 and incremental ablation V4.1. Six benchmarks for Tables 1 and 3, five workloads for Table 2.
+% Tables 1 and 3 cover six benchmarks. Table 2 uses five equally weighted workloads.
 \section{Experiments}
 \label{sec:experiments}
 
@@ -49,37 +49,37 @@ The geometric mean (GM) gives each benchmark equal weight, split evenly between 
 \label{sec:exp_setup}
 
 \paragraph{Models and decoder.}
-We run Qwen3.5-9B and Qwen3.5-4B in SGLang 0.5.19 \citep{zheng2024sglang} with batch size one, greedy decoding, thinking disabled and seed~1. All speculative methods use native MTP, FP32 GDN states, a full BF16 KV cache and a 32-slot ReplaySSM buffer \citep{liou2026replayssm}. We train DAP on 2,852 round starts from 128 prompts on 9B (Section~\ref{sec:dap}). Both models share the 104 frozen parameters and normalization statistics. We use $K=15$ and $\tau=0.40$ by default.
+We run Qwen3.5-9B and Qwen3.5-4B on RTX 4090 and 4090 D GPUs using SGLang 0.5.19 \citep{zheng2024sglang}. We use batch size one, greedy decoding, thinking disabled and seed~1. All speculative methods use native MTP, FP32 GDN states, a full BF16 KV cache and a 32-slot ReplaySSM buffer \citep{liou2026replayssm}. We train DAP on 2,852 round starts from 128 prompts on 9B (Section~\ref{sec:dap}). Both models share the same 104 frozen parameters and normalization statistics. We use $K=15$ and $\tau=0.40$ by default.
 
 \paragraph{Benchmarks.}
-We evaluate DraftLatch on six benchmarks spanning dialogue, mathematical reasoning, code generation, long-context decoding, role-playing and creative writing. We use 64 two-turn MT-Bench dialogues \citep{zheng2023judging}, 128 GSM8K problems \citep{cobbe2021training}, 128 HumanEval tasks \citep{chen2021evaluating}, 32 SPEED-Bench prompts per context length (8K and 32K) \citep{abramovich2026speed}, 80 RoleBench prompts \citep{wang2024rolellm} and 80 prompts from the creative writing subset of Arena-Hard v2.0 \citep{li2024crowdsourced}. Generation stops at EOS or after 4,096 tokens on SPEED-Bench and 1,024 elsewhere. Appendix~\ref{app:dl_decision} details input selection and hardware.
+Our six benchmarks cover dialogue, mathematical reasoning, code generation, long-context decoding, role-playing and creative writing. We evaluate DraftLatch on 64 two-turn MT-Bench dialogues \citep{zheng2023judging}, 128 GSM8K problems \citep{cobbe2021training}, 128 HumanEval tasks \citep{chen2021evaluating}, 32 SPEED-Bench prompts at each context length (8K and 32K) \citep{abramovich2026speed}, 80 RoleBench prompts \citep{wang2024rolellm} and 80 creative writing prompts from Arena-Hard v2.0 \citep{li2024crowdsourced}. Generation stops at EOS or after 4,096 tokens on SPEED-Bench and 1,024 elsewhere. Appendix~\ref{app:dl_decision} details input selection and hardware.
 
 \paragraph{Baselines.}
-Best Fixed selects the fastest depth from 1 to 15 per model and workload on disjoint development inputs. Aligned AR shares the verifier's numerical settings. Draft \& Verify, SpecDec++ and SVIP adapt within each round. OWO and BanditSpec-15 adapt across rounds (Section~\ref{sec:related_work}).
+For each model and workload, we select the fastest fixed depth from 1 to 15 on a separate development set (Best Fixed). Aligned AR shares the verifier's numerical settings. Draft \& Verify, SpecDec++ and SVIP adjust depth within a round. OWO and BanditSpec-15 adjust it across rounds (Section~\ref{sec:related_work}).
 
 \paragraph{Timing and uncertainty.}
-We time all methods once per input on the same GPU. Decoding includes prediction, synchronization and exploration, excluding the first response packet and its latency. We average log throughput ratios across GPUs per workload, then across benchmarks, counting each SPEED-Bench length as half a benchmark. We estimate 95\% confidence intervals from 50,000 paired bootstrap resamples of inputs (Appendix~\ref{app:measure}).
+For each input, we time every method once on the same GPU. Decode time includes prediction, synchronization and exploration. We exclude the first response packet and its latency from decoding throughput. For Table~\ref{tab:dl_main}, we average log throughput ratios across GPUs per workload, then across benchmarks. Each SPEED-Bench length counts as half a benchmark. We estimate 95\% confidence intervals using 50,000 paired bootstrap resamples of inputs. These intervals cover input sampling only, excluding run-to-run timing variation and benchmark selection (Appendix~\ref{app:measure}).
 
 \subsection{Main Results}
 \label{sec:exp_main}
 
 \paragraph{Gains over tuned fixed depths.}
-Even when Best Fixed is tuned separately for each model and workload, DraftLatch achieves higher decoding throughput in \textbf{12 of 14 settings} (Table~\ref{tab:dl_main}). Across six benchmarks, DraftLatch improves throughput by \textbf{6.85\% on 9B} (95\% CI $[6.40,7.33]\%$) and \textbf{6.53\% on 4B} ($[6.02,7.06]\%$). Including prefill, the gains are 5.70\% and 5.61\%, respectively.
+DraftLatch outperforms Best Fixed in \textbf{12 of 14 model--workload settings} (Table~\ref{tab:dl_main}). Across six benchmarks, decoding throughput increases by \textbf{6.85\% on 9B} (95\% CI $[6.40,7.33]\%$) and \textbf{6.53\% on 4B} ($[6.02,7.06]\%$). Including prefill, the gains are 5.70\% and 5.61\%, respectively.
 
 \paragraph{Variation across workloads.}
-The largest gains occur on SPEED-Bench (15.79--17.80\%). Best Fixed selects depth two on RoleBench and creative writing for both models. DraftLatch improves throughput by 3.30--3.45\% on creative writing and trails Best Fixed by 0.59--1.17\% on RoleBench. Section~\ref{sec:exp_analysis} examines when the extra tokens per round justify the added computation.
+Gains are largest on SPEED-Bench (15.79--17.80\%). On both models, Best Fixed selects depth two for RoleBench and creative writing. DraftLatch delivers more tokens per round on both tasks, but only in creative writing does output grow faster than round time (Section~\ref{sec:exp_analysis}). Throughput rises by 3.30--3.45\% on creative writing and falls by 0.59--1.17\% on RoleBench.
 
 \paragraph{Comparison with adaptive policies.}
-DraftLatch achieves the highest measured decoding throughput among adaptive methods in all 14 settings. Across the six benchmarks, it outperforms SVIP, the strongest adaptive baseline on average, by 2.48\% on 9B (95\% CI $[2.25,2.72]\%$) and 3.93\% on 4B ($[3.68,4.18]\%$).
+DraftLatch achieves the highest measured decoding throughput among adaptive methods in all 14 settings. Across six benchmarks, it outperforms SVIP, the strongest adaptive baseline on average, by 2.48\% on 9B (95\% CI $[2.25,2.72]\%$) and 3.93\% on 4B ($[3.68,4.18]\%$).
 
 \subsection{Ablation Study}
 \label{sec:exp_ablation}
 
-Table~\ref{tab:dl_ablation} compares three decoding policies across MT-Bench, GSM8K, SPEED-Bench 8K, RoleBench and Arena-Hard CW. Our controlled reference, Static-5, fixes draft depth at five and retains four predictor evaluations per round, discarding their results after readback.
+Table~\ref{tab:dl_ablation} compares three policies on MT-Bench, GSM8K, SPEED-Bench 8K, RoleBench and Arena CW. We replace the tuned Best Fixed baseline with Static-5. Static-5 fixes depth at five and retains the cost of four predictions per round, discarding each after readback.
 
 \begin{table}[!t]
-\caption{\textbf{Incremental effects of DAP and OLS (\%).}
-We compute relative changes from the geometric mean of ratios across five equally weighted workloads. Depth, output tokens and time are per round. Predictor calls are per 1,000 decoded tokens. Paired 95\% bootstrap intervals refer to throughput gains (Tok/s).}
+\caption{\textbf{Incremental changes across drafting policies (\%).}
+We compute geometric means of ratios across five equally weighted workloads. Depth, output tokens and time are per round. We count predictor calls per 1,000 decoded tokens. Paired 95\% bootstrap intervals apply to throughput gains.}
 \label{tab:dl_ablation}
 \centering
 \fontsize{8}{10}\selectfont
@@ -100,13 +100,14 @@ Model & Depth & Output & Time & Calls $\downarrow$ & Tok/s $\uparrow$ & 95\% CI 
 \end{tabular*}
 \end{table}
 
-\paragraph{DAP adapts draft depth to acceptance potential.}
-Stepwise uses a one-step DAP variant to extend a draft of length $m$ whenever the predicted probability of accepting all $m+1$ tokens exceeds 0.40. On 9B, Stepwise shortens drafts by \textbf{62.69\%} on RoleBench, reducing round time by 24.21\%. Conversely, it extends drafts by \textbf{22.57\%} on GSM8K, increasing output per round by 17.07\%. Both adjustments improve throughput. Across workloads, Stepwise reduces average draft depth by approximately \textbf{40\%} while retaining over \textbf{98\%} of per-round output, yielding throughput gains of 13.50\% and 13.20\% on 9B and 4B, respectively.
+\paragraph{DAP adjusts depth in both directions.}
+Stepwise uses a one-step DAP variant to extend a draft of length $m$ if the predicted probability of accepting all $m+1$ tokens exceeds 0.40. Relative to Static-5 on 9B, Stepwise shortens drafts by \textbf{62.69\%} on RoleBench, cutting round time by 24.21\%. On GSM8K, it lengthens drafts by \textbf{22.57\%}, increasing output per round by 17.07\%. These adjustments raise throughput by 16.91\% and 5.35\%, respectively. Across workloads, Stepwise reduces depth by about \textbf{40\%} while retaining over \textbf{98\%} of per-round output. It improves throughput by 13.50\% on 9B and 13.20\% on 4B.
 
-\paragraph{OLS enables deeper speculation with fewer prediction calls.}
-Given DAP's forecast of prefix acceptance through $m+2$, OLS can lock the depth at $m+1$ and generate the final proposal without reassessment. Across \textbf{all ten model--workload pairs}, DraftLatch increases average draft depth while reducing predictor calls per 1,000 decoded tokens. Relative to Stepwise, depth increases by 22.35\% on 9B and 23.66\% on 4B. Predictor calls fall by \textbf{16.04\% and 15.41\%}, and throughput rises by 0.45\% and 2.07\%, respectively.
+\paragraph{OLS commits to depth one step early.}
+When DAP estimates that the probability of accepting all $m+2$ tokens is at most 0.40, OLS locks depth at $m+1$ and drafts the final token without reassessment. This raises the minimum depth from one to two. Across \textbf{all ten settings}, DraftLatch generates longer drafts than Stepwise with fewer predictor calls per 1,000 decoded tokens. Calls fall by \textbf{16.04\% on 9B} and \textbf{15.41\% on 4B}. For similar increases in output per round, time rises less on 4B (2.03\% vs.\ 3.34\%), yielding a larger throughput gain (2.07\% vs.\ 0.45\%).
 
-To isolate the cost of the final assessment from changes in prediction horizon and minimum depth, we compare matched verification trajectories at fixed draft depths. Omitting the final prediction and readback saves \textbf{\mbox{0.659--0.688~ms} per verification}, improving throughput by 1.19--4.17\% across all 16 configurations (Appendix~\ref{app:measure}, Table~\ref{tab:dl_cost}).
+{\samepage
+At matched fixed depths, omitting only the final prediction and readback saves \textbf{\mbox{0.659--0.688~ms} per verification} and improves throughput by 1.19--4.17\% across 16 configurations (Appendix~\ref{app:measure}, Table~\ref{tab:dl_cost}).\par}
 
 \begin{table}[!t]
 \caption{\textbf{Changes from Best Fixed (\%).} Depth, output tokens and elapsed time are per round. Throughput increases when output grows faster than round time.}
