@@ -154,7 +154,7 @@ At matched depths, omitting the final prediction and readback saves \textbf{\mbo
 \paragraph{Allocation matters beyond average depth.}
 On 9B, DraftLatch reduces mean draft depth on HumanEval by only \textbf{0.34\%} yet raises output per round by \textbf{8.24\%} and throughput by \textbf{10.47\%} (Table~\ref{tab:dl_breakdown}).
 
-Figure~\ref{fig:motivation}(d) isolates the effect of allocation offline. With the same drafting budget, DraftLatch delivers 17.96--27.85\% more tokens per round than \emph{Shuffled}, which randomly reassigns depths within each request. Targeting promising rounds can thus improve output even at comparable mean depths.
+In offline replay (Figure~\ref{fig:motivation}(d)), DraftLatch delivers 17.96--27.85\% more tokens per round than \emph{Shuffled}, which permutes depths within requests at equal budget.
 
 \begin{figure}[!t]
 \centering
@@ -164,15 +164,15 @@ Figure~\ref{fig:motivation}(d) isolates the effect of allocation offline. With t
 \end{figure}
 
 \paragraph{Two paths to higher throughput.}
-On SPEED-Bench 8K, DraftLatch shortens 9B drafts by \textbf{24.65\%}, delivering 6.25\% more tokens in 9.80\% less time per round. On 4B, it lengthens drafts by \textbf{13.78\%}. Output grows by 23.56\% while round time rises by only 6.17\%. These adjustments counter over-drafting and premature stopping (Figure~\ref{fig:draftlatch}), raising throughput by \textbf{17.80\% and 16.37\%}, respectively. Output per round rises in all 14 settings, outpacing the relative change in round time in 12.
+On SPEED-Bench 8K, DraftLatch shortens 9B drafts by \textbf{24.65\%}, delivering 6.25\% more tokens in 9.80\% less time per round. On 4B, it lengthens drafts by \textbf{13.78\%}. Output rises by 23.56\% and round time by 6.17\%. Correcting over-drafting and premature stopping (Figure~\ref{fig:draftlatch}) raises throughput by \textbf{17.80\% and 16.37\%}, respectively. Output per round rises in all 14 settings, outpacing the relative change in round time in 12.
 
 \paragraph{Predicting acceptance beyond the observed prefix.}
 Can DAP anticipate which rounds merit deeper drafts (Table~\ref{tab:dl_breakdown})? OLS always drafts token $m+1$. By Eq.~\eqref{eq:fixed_extension}, a profitable fixed-depth extension exists exactly when the probability $q_m$ of acceptance through $m+2$ exceeds $\tau$.
 
-To observe extensions OLS would skip, we replay its decisions on 22,651 SPEED-Bench rounds forced to depth 15 (Appendix~\ref{app:dl_decision}). Acceptance through $m+2$ is 27.83--74.05 percentage points higher for \textsf{Continue} than for \textsf{Lock} across \textbf{all 52} combinations of model, context length and depth. In \textbf{51 of 52}, only \textsf{Continue} exceeds $\tau=0.40$, consistent with this criterion.
+To observe extensions OLS would skip, we replay its decisions on 22,651 SPEED-Bench rounds forced to depth 15 (Appendix~\ref{app:dl_decision}). Acceptance through $m+2$ is 27.83--74.05 percentage points higher for \textsf{Continue} than for \textsf{Lock} across \textbf{all 52} combinations of model, context length and depth. In \textbf{51 of 52}, only \textsf{Continue} exceeds $\tau=0.40$.
 
 \begin{table}[!ht]
-\caption{\textbf{Future-prefix acceptance by OLS decision (\%).} Acceptance through $m+2$ is pooled across models and context lengths. $\Delta$ is the conditional gap (\textsf{Continue} $-$ \textsf{Lock}) in percentage points.}
+\caption{\textbf{Future-prefix acceptance by OLS decision (\%).} We pool acceptance through $m+2$ across models and context lengths. $\Delta$ is the conditional gap (\textsf{Continue} $-$ \textsf{Lock}) in percentage points.}
 \label{tab:dl_prefix}
 \centering
 \small
@@ -187,11 +187,16 @@ $m$ & Lock & Cont. & Lock & Cont. & $\Delta$ (pp) \\
 2 & 11.75 & 74.16 & 29.61 & 78.25 & $\mathbf{+48.64}$ \\
 3 & 16.60 & 79.22 & 41.67 & 83.35 & $\mathbf{+41.69}$ \\
 4 & 18.05 & 80.01 & 49.45 & 85.28 & $\mathbf{+35.83}$ \\
+\midrule
+13 & 40.37 & 79.09 & 76.86 & 89.43 & $\mathbf{+12.57}$ \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Could this gap simply reflect errors in the observed draft? When all $m$ observed tokens are accepted, \textsf{Continue} leads in \textbf{50 of 52} comparisons. Across the four depths in Table~\ref{tab:dl_prefix}, the pooled gap spans \textbf{\mbox{35.83--48.64} percentage points}. At $m=2$, the target accepts both subsequent tokens in \textbf{78.25\%} of \textsf{Continue} rounds versus \textbf{29.61\%} for \textsf{Lock}. Even among correct prefixes, DAP identifies promising extensions before either token is drafted, enabling OLS to allocate computation one step ahead.
+Even when the first $m$ tokens are correct, \textsf{Continue} leads in \textbf{50 of 52} comparisons. At $m=1,\ldots,4$, the pooled gap is \textbf{35.83--48.64} percentage points (Table~\ref{tab:dl_prefix}).
+
+\paragraph{Selective use of depth 15.}
+Figure~\ref{fig:motivation}(b) shows that drafting 15 tokens every round lowers throughput by 29--35\% relative to each model's best fixed depth on SPEED-Bench 32K. Across 8K and 32K replays, OLS selects depth 15 in only \textbf{12.60\%} of rounds. At $m=13$, \textsf{Continue} selects depth 15 and \textsf{Lock} selects 14. The target accepts all 15 forced proposals in \textbf{79.09\%} of \textsf{Continue} rounds versus \textbf{40.37\%} for \textsf{Lock} (Table~\ref{tab:dl_prefix}). Even when the first 13 proposals are correct, the gap remains \textbf{12.57} percentage points. DAP thus helps OLS reserve depth 15 for rounds likely to yield an extra token.
 
 \paragraph{The predictive value of confidence history.}
 Do earlier confidence scores help predict acceptance through position $m+2$? Across both models and both context lengths, using $s_{1:m}$ instead of $s_m$ alone improves cross-fitted AUROC by \textbf{0.028--0.032} at $m=2$ and \textbf{0.037--0.061} at $m=3$ (Table~\ref{tab:dl_confidence}).
