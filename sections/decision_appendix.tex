@@ -4,31 +4,33 @@
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{figures/appendix/DraftLatch_Decision_Audit.pdf}
-\caption{\textbf{Observed acceptance of the next two draft positions together with the existing prefix.}
-Blue and orange show the fraction of rounds with $L_{15}\ge m+2$ among those that continue and lock, respectively. At $m=13$, continuing takes the draft to the cap of 15 without another prediction. Both groups use forced drafts of length 15.}
+\caption{\textbf{Prefix acceptance through position $m+2$.} Blue and orange show the fraction of forced drafts with $L_{15}\ge m+2$ for Continue and Lock, respectively. At $m=13$, Continue selects depth 15 without another prediction.}
 \label{fig:dl_decision}
 \end{figure}
 
-\paragraph{Evaluation and development inputs.}
-Best Fixed uses 16 MT-Bench dialogues, 32 GSM8K problems, 16 SPEED-Bench 8K prompts and 40 prompts each from RoleBench and Arena-Hard CW for development. The RoleBench evaluation uses eight English questions per role for ten roles in the role-generalization split. Tables~\ref{tab:dl_main}--\ref{tab:dl_breakdown} use the same 32 SPEED-Bench 8K evaluation prompts. Table~\ref{tab:dl_prefix} uses separate development prompts at 8K and 32K.
+\paragraph{Development and evaluation inputs.}
+Best Fixed uses 16 MT-Bench dialogues, 32 GSM8K problems, 32 HumanEval tasks, 16 SPEED-Bench prompts per length and 40 prompts each from RoleBench and Arena CW for tuning. Evaluation inputs are disjoint. All methods share the first AR reply on MT-Bench. RoleBench covers ten held-out roles with eight English questions each.
 
-\paragraph{Workload selection.}
-The original RTX 4090 D evaluation also included HumanEval and SPEED-Bench 32K. Gains over SVIP there were 0.53\% and 0.98\% on 9B and 2.10\% and 2.01\% on 4B, respectively. After comparing against SVIP on RoleBench, Arena-Hard CW and LongFact, we retimed all eight methods on the first two using the same evaluation prompts and frozen controller. We report these results in Table~\ref{tab:dl_main}.
+\paragraph{Evaluation protocol.}
+We selected RoleBench and Arena CW after comparing DraftLatch with SVIP on these tasks and LongFact-Concepts. We timed all eight methods on the same RoleBench and Arena CW prompts with the controller frozen. Table~\ref{tab:dl_main} excludes LongFact-Concepts because it lacks a Best Fixed measurement.
+
+\paragraph{Hardware.}
+We split MT-Bench, GSM8K, HumanEval and SPEED-Bench inputs across two RTX 4090 D GPUs. For RoleBench and Arena CW, we used one RTX 4090 per model. We timed all methods on the same GPU for each input.
 
 \paragraph{SPEED-Bench sensitivity.}
-At 8K, DraftLatch output lengths differ between Tables~\ref{tab:dl_main} and~\ref{tab:dl_ablation} for 26 of 32 prompts on 9B and 24 of 32 on 4B. The remaining 14 pairs differ in drafting counts. The cause is unknown. All comparisons use within-run ratios. Excluding 8K, DraftLatch gains $0.61\%$ (95\% CI $[0.42,0.80]\%$) over Stepwise on 9B and $2.07\%$ ($[1.88,2.26]\%$) on 4B.
+Tables~\ref{tab:dl_main} and~\ref{tab:dl_ablation} use the same 32 evaluation prompts at 8K on different GPUs. Both Aligned AR and DraftLatch change output length across runs on 26 prompts for 9B and 24 for 4B. Draft counts change on the remaining 14 model--prompt pairs. The cause is unresolved. We compare methods only within runs. Excluding 8K from Table~\ref{tab:dl_ablation}, DraftLatch gains $0.61\%$ (95\% CI $[0.42,0.80]\%$) over Stepwise on 9B and $2.07\%$ ($[1.88,2.26]\%$) on 4B.
 
 \paragraph{Forced-draft protocol.}
 For Table~\ref{tab:dl_prefix}, both models use the same 16 development prompts per length. At 22,651 round starts with more than 16 output tokens remaining, we force 15 proposals to observe $L_{15}$. We replay the 104-parameter controller on the recorded scores until OLS fixes the depth. We exclude forced drafts from throughput measurements.
 
 \paragraph{Which rounds enter each comparison?}
-At each $m=1,\ldots,13$, we group rounds reaching $m$ by action and measure the fraction with $L_{15}\ge m+2$ in each group. The cap $K=15$ limits $m$ to 13. Both the event and eligible rounds vary with $m$. A round can contribute at several depths.
+At each $m=1,\ldots,13$, we group rounds reaching $m$ by action and measure the fraction with $L_{15}\ge m+2$. Both the event and eligible rounds vary with $m$. A round may contribute at several depths.
 
 \paragraph{Counts behind Table~\ref{tab:dl_prefix}.}
 Of the 15,543 rounds reaching $m=2$, the target accepts all four tokens in 615 of 5,232 rounds that lock and 7,647 of 10,311 that continue. The latter group has higher acceptance in 63 of 64 model--request pairs. At $m=3$, five-token acceptance occurs in 355 of 2,139 rounds that lock and 6,474 of 8,172 that continue.
 
 \paragraph{Conditioning on acceptance of the observed prefix.}
-At $m=2$, requiring $L_{15}\ge2$ reduces the denominators to 2,077 and 9,773. At $m=3$, requiring $L_{15}\ge3$ reduces them to 852 and 7,767. The numerators stay fixed because $L_{15}\ge m+2$ implies $L_{15}\ge m$. These conditions use verification outcomes available only after the decision. Percentages and gaps are computed before rounding.
+Conditioning on $L_{15}\ge m$ reduces the lock and continue counts to 2,077 and 9,773 at $m=2$ and to 852 and 7,767 at $m=3$. The numerators stay fixed since $L_{15}\ge m+2$ implies $L_{15}\ge m$. We condition only after verification and compute gaps before rounding.
 
 \paragraph{Interpretation.}
-Across all configurations and depths, the acceptance gap ranges from 27.83 to 74.05 percentage points (Figure~\ref{fig:dl_decision}). Table~\ref{tab:dl_ablation} measures throughput separately during online decoding.
+The acceptance gap spans 27.83--74.05 percentage points (Figure~\ref{fig:dl_decision}). Table~\ref{tab:dl_ablation} measures online throughput separately.

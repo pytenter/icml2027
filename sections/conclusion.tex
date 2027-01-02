@@ -3,9 +3,7 @@
 
 \begingroup
 \hyphenpenalty=10000
-DraftLatch helps GDN hybrids with replay-based recovery decide which rounds merit deeper speculation and when to stop reassessing draft depth.
-At each decision, DAP estimates the probability of accepting the full prefix through the first optional token.
-OLS uses this estimate to lock the depth one token early, saving a final prediction and readback.
-Across five selected workloads, DraftLatch improves single-request decoding throughput on Qwen3.5-9B and Qwen3.5-4B by 6.33\% and 5.85\% over Best Fixed and by 2.99\% and 4.44\% over SVIP, respectively.
-It delivers more tokens per round than Best Fixed in all ten settings. On RoleBench, however, the extra tokens do not cover the cost of longer rounds, leaving a fixed depth of two ahead on both models.\par
+DraftLatch adapts speculative depth in GDN hybrids with replay-based state recovery. DAP estimates whether the target will accept the prefix through the first optional token. OLS uses this estimate to lock the depth one token early, saving a final prediction and readback.
+Across six benchmarks, DraftLatch improves single-request decoding throughput over Best Fixed by 6.85\% on Qwen3.5-9B and 6.53\% on Qwen3.5-4B.
+It delivers more tokens per round in all 14 settings. Only on RoleBench does the extra time outweigh this gain. On SPEED-Bench, both shorter and longer drafts can improve throughput.\par
 \endgroup

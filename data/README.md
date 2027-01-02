@@ -11,7 +11,7 @@ exceed 0.40 to continue under the default policy. The 13 predictors have
 Run the following command from the manuscript repository with Python 3 and
 NumPy (tested with 2.3.5). Pass the directory containing the two run
 directories below, from experiment archive revision
-`6fe1c592c1f0d818a27785cbf8de667ad20ca786`.
+`9b9fc517e8c4fc01995e1458c97028cf7d78ae8b`.
 
 ```sh
 python3 data/recompute_main.py /path/to/results
@@ -19,17 +19,23 @@ python3 data/recompute_main.py /path/to/results
 
 | Archive directory | Files and scope |
 | --- | --- |
-| `draftlatch_single104_20261229_2330` | `requests.csv`, evaluation rows for MT-Bench, GSM8K, and SPEED-Bench 8K on RTX 4090 D. |
-| `draftlatch_dl8_4090_20270101_095500/release` | `share/timings.csv` and `panel/manifest.csv`, eight-method evaluation on RoleBench and Arena-Hard v2.0 creative writing on RTX 4090. |
+| `draftlatch_single104_20261229_2330` | `requests.csv`, 7,168 evaluation records for MT-Bench, GSM8K, HumanEval, and SPEED-Bench 8K and 32K on RTX 4090 D. |
+| `draftlatch_dl8_4090_20270101_095500/release` | `share/timings.csv` and `panel/manifest.csv`, 2,560 evaluation records for RoleBench and Arena-Hard v2.0 creative writing on RTX 4090. |
 
-The two tables use the same 7,168 measurements. Compute ratios from totals
-on each GPU, take a geometric mean within each workload, then give the
-five workload ratios equal weight. Round only after aggregation. The two
-model sizes use one shared controller. Fixed depths are selected on
-separate development data per model and workload. The five workloads
-were selected after reviewing earlier results against SVIP. The bootstrap
-intervals quantify variation across sampled inputs, excluding uncertainty
-from this selection and from repeated timing.
+Tables 1 and 3 use the same 9,728 measurements. Compute ratios from
+totals on each GPU and take the geometric mean across GPUs within each
+workload. Each of the six benchmarks receives equal weight. SPEED-Bench
+8K and 32K each receive 1/12, and the other five workloads each receive
+1/6. Round only after aggregation. Table 1 reports ratios to Aligned AR.
+The percentage rows compare DraftLatch with Best Fixed, whose depth is
+selected separately for each model and workload on development inputs.
+
+RoleBench and Arena CW were selected following an earlier comparison
+with SVIP. Bootstrap intervals capture input sampling, excluding task
+selection and repeated timing. The script reports Bonferroni-adjusted
+intervals for 14 comparisons with Best Fixed, pointwise 95% intervals
+for overall decoding gains, end-to-end point estimates, and sensitivity
+to omitting SPEED-Bench or grouping identical RoleBench prompts.
 
 ## Reproducing Table 2
 
@@ -44,16 +50,19 @@ python3 -B verify.py
 The CPU verifier checks the file digests, the assignment of methods to
 inputs, and the six aggregate and 30 workload-specific contrasts. It
 regenerates the 50,000 paired bootstrap draws and the sensitivity analyses.
-The manuscript rounds the full-precision percentages in `table2.csv` to two
-decimal places. Decoding excludes the first token and its latency. E2E
-includes prefill. The intervals in Table 2 apply to decoding throughput.
+Table 2 uses the Step / S5 and DL / Step rows in `table2.csv`, rounded
+to two decimal places. Depth is the number of proposals per round.
+Output and time are measured per round, and predictor calls are normalized
+per 1,000 decoded tokens. The intervals apply to decoding throughput,
+excluding the first response packet and its latency. Appendix B reports
+the cumulative DL / S5 gains and end-to-end changes including prefill.
 
 The 3,584 requests cover Aligned AR, Static-5, Stepwise and DraftLatch.
 Static-5 retains four predictor calls and readbacks per round. Best Fixed
 in Tables 1 and 3 is a separate development-selected baseline. Stepwise
 predicts acceptance through position `m + 1` and can stop at depth one.
 DraftLatch predicts through `m + 2` and can lock the depth at `m + 1`.
-The DL/Step contrast includes both the forecast and the stopping rule.
+DL / Step changes the forecast horizon, minimum depth and stopping rule.
 Table 6 separately measures the final decision cost at fixed depths.
 
 | Input file | Evaluation workloads | Hardware | Requests |
@@ -61,7 +70,7 @@ Table 6 separately measures the final decision cost at fixed depths.
 | `reuse.csv` | MT-Bench and GSM8K | RTX 4090 D | 2,048 |
 | `timings.csv` | SPEED-Bench 8K, RoleBench and Arena-Hard CW | RTX 4090 | 1,536 |
 
-The five workloads have equal weight. Form ratios within each run and
+The five ablation workloads have equal weight. Form ratios within each run and
 GPU, average log ratios across GPUs for each workload, then average over
 workloads. Resample paired inputs within GPU, workload and stratum, keeping
 both MT-Bench turns together. Intervals are pointwise and cover input
